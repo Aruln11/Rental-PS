@@ -8,6 +8,8 @@ import ToastContainer from '@/components/ToastContainer'
 import { useToast } from '@/hooks/useToast'
 import FormPelanggan from './FormPelanggan'
 import KonfirmasiSelesai from './KonfirmasiSelesai'
+import Struk from './Struk'
+import type { StrukData } from './FormPelanggan'
 
 export default function PelangganPage() {
   const [pelangganList, setPelangganList] = useState<Pelanggan[]>([])
@@ -21,6 +23,7 @@ export default function PelangganPage() {
   const [filterStatus, setFilterStatus] = useState<string>('semua')
   const [galeriData, setGaleriData] = useState<{ nama: string; urls: string[] } | null>(null)
   const [galeriIdx, setGaleriIdx] = useState(0)
+  const [strukData, setStrukData] = useState<StrukData | null>(null)
   const { toasts, addToast, removeToast } = useToast()
 
   // Normalisasi identitas_url — data lama bisa berupa string, bukan array
@@ -340,14 +343,20 @@ export default function PelangganPage() {
           editData={editData}
           karyawanList={karyawanList}
           psUnits={psUnits}
-          onSuccess={() => {
+          onSuccess={(struk) => {
             setIsFormOpen(false)
             setEditData(null)
             fetchData()
             addToast(editData ? 'Transaksi berhasil diupdate' : 'Transaksi berhasil disimpan ✅', 'success')
+            if (struk) setStrukData(struk)
           }}
           onCancel={() => { setIsFormOpen(false); setEditData(null) }}
         />
+      </Modal>
+
+      {/* Modal Struk */}
+      <Modal isOpen={!!strukData} onClose={() => setStrukData(null)} title="Struk Transaksi" size="sm">
+        {strukData && <Struk struk={strukData} onClose={() => setStrukData(null)} />}
       </Modal>
 
       {/* Konfirmasi Selesai Modal */}
