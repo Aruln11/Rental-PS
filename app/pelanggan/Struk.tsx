@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import html2canvas from 'html2canvas'
 import { formatRupiah, formatDateTime } from '@/lib/utils'
 import type { StrukData } from './FormPelanggan'
@@ -11,7 +11,6 @@ interface Props {
 }
 
 export default function Struk({ struk, onClose }: Props) {
-  const strukRef = useRef<HTMLDivElement>(null)
   const [loading, setLoading] = useState<'unduh' | 'share' | null>(null)
 
   const handlePrint = () => window.print()
@@ -24,62 +23,74 @@ export default function Struk({ struk, onClose }: Props) {
     return '62' + cleaned
   }
 
-  // Capture struk jadi gambar canvas (clone ke iframe agar bebas dari CSS Tailwind lab())
-  const captureStruk = async () => {
-    if (!strukRef.current) return null
-
-    // Buat container sementara di luar dokumen utama
-    const wrapper = document.createElement('div')
-    wrapper.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff;'
-    wrapper.style.fontFamily = 'monospace'
-
-    // Clone elemen struk dengan style inline
-    const clone = strukRef.current.cloneNode(true) as HTMLElement
-    clone.style.cssText = `
-      background: #ffffff;
-      color: #111827;
-      padding: 20px;
-      font-family: monospace;
-      font-size: 14px;
-      width: 320px;
-      border-radius: 12px;
-    `
-    // Hapus semua class Tailwind dari clone agar tidak ada warna lab()
-    clone.querySelectorAll('*').forEach((el) => {
-      const htmlEl = el as HTMLElement
-      // Ambil computed style lalu terapkan sebagai inline style
-      const computed = window.getComputedStyle(htmlEl)
-      htmlEl.style.color = computed.color.includes('lab') ? '#111827' : computed.color
-      htmlEl.style.backgroundColor = computed.backgroundColor.includes('lab') ? '#ffffff' : computed.backgroundColor
-      htmlEl.style.borderColor = computed.borderColor.includes('lab') ? '#9ca3af' : computed.borderColor
-    })
-
-    wrapper.appendChild(clone)
-    document.body.appendChild(wrapper)
-
+  // Buat elemen struk dengan inline style penuh (tanpa Tailwind) lalu capture
+  const handleUnduh = async () => {
+    setLoading('unduh')
     try {
-      const canvas = await html2canvas(clone, {
+      // Buat div struk dengan inline style murni, bebas dari Tailwind
+      const el = document.createElement('div')
+      el.style.cssText = `
+        position: fixed; left: -9999px; top: 0;
+        background: #ffffff; color: #111827;
+        font-family: 'Courier New', monospace; font-size: 13px;
+        width: 300px; padding: 20px; box-sizing: border-box;
+      `
+
+      const row = (label: string, value: string, bold = false, color = '#111827') =>
+        `<div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="color:#6b7280">${label}</span>
+          <span style="font-weight:${bold ? '700' : '400'};color:${color}">${value}</span>
+        </div>`
+
+      const divider = `<div style="border-top:1px dashed #9ca3af;margin:10px 0;"></div>`
+
+      el.innerHTML = `
+        <div style="text-align:center;padding-bottom:10px;border-bottom:1px dashed #9ca3af;margin-bottom:10px;">
+          <div style="font-weight:700;font-size:15px;">🎮 RENTAL PS</div>
+          <div style="color:#6b7280;font-size:11px;">Struk Pembayaran</div>
+          <div style="color:#9ca3af;font-size:11px;margin-top:2px;">${formatDateTime(struk.created_at)}</div>
+        </div>
+
+        ${row('Pelanggan', struk.nama, true)}
+        ${row('No. HP', struk.no_telepon)}
+        ${row('Karyawan', struk.karyawan_nama)}
+        ${divider}
+        ${row('PS', struk.ps_nama, true)}
+        ${row('Durasi', struk.jumlah_jam + ' jam')}
+        ${row('Mulai', formatDateTime(struk.jam_mulai))}
+        ${row('Selesai', formatDateTime(struk.jam_selesai))}
+        ${row('Bayar via', struk.metode_bayar.toUpperCase(), true)}
+        ${divider}
+        ${row('TOTAL', formatRupiah(struk.total), true)}
+        ${struk.metode_bayar === 'cash' ? `
+          ${row('Cash', formatRupiah(struk.uang_dibayar))}
+          ${row('Kembalian', formatRupiah(struk.kembalian), true, '#15803d')}
+        ` : ''}
+
+        <div style="text-align:center;margin-top:12px;padding-top:10px;border-top:1px dashed #9ca3af;">
+          <div style="color:#9ca3af;font-size:11px;">Terima kasih sudah bermain!</div>
+          <div style="color:#d1d5db;font-size:10px;">Simpan struk ini sebagai bukti</div>
+        </div>
+      `
+
+      document.body.appendChild(el)
+
+      const canvas = await html2canvas(el, {
         backgroundColor: '#ffffff',
         scale: 2,
         useCORS: true,
         logging: false,
       })
-      return canvas
-    } finally {
-      document.body.removeChild(wrapper)
-    }
-  }
 
-  // Unduh struk sebagai gambar
-  const handleUnduh = async () => {
-    setLoading('unduh')
-    try {
-      const canvas = await captureStruk()
-      if (!canvas) return
+      document.body.removeChild(el)
+
       const link = document.createElement('a')
       link.download = `struk-${struk.nama}-${Date.now()}.png`
       link.href = canvas.toDataURL('image/png')
       link.click()
+    } catch (err) {
+      console.error('Gagal unduh struk:', err)
+      alert('Gagal mengunduh struk, coba lagi.')
     } finally {
       setLoading(null)
     }
@@ -167,7 +178,7 @@ export default function Struk({ struk, onClose }: Props) {
         </div>
 
         {/* Struk */}
-        <div ref={strukRef} id="struk-print" className="bg-white text-gray-900 rounded-xl p-5 font-mono text-sm">
+        <div id="struk-print" className="bg-white text-gray-900 rounded-xl p-5 font-mono text-sm">
           {/* Header */}
           <div className="text-center border-b border-dashed border-gray-400 pb-3 mb-3">
             <p className="font-bold text-base">🎮 RENTAL PS</p>
@@ -238,7 +249,7 @@ export default function Struk({ struk, onClose }: Props) {
           {/* Footer */}
           <div className="text-center mt-4 pt-3 border-t border-dashed border-gray-400">
             <p className="text-xs text-gray-400">Terima kasih sudah bermain!</p>
-            <p className="text-xs text-gray-300">Simpan struk ini sebagai bukti</p>
+            <p className="text-xs text-gray-500">Simpan struk ini sebagai bukti</p>
           </div>
         </div>
       </div>
@@ -246,11 +257,11 @@ export default function Struk({ struk, onClose }: Props) {
       {/* Tombol aksi bawah */}
       <div className="flex gap-3">
         <button onClick={onClose}
-          className="flex-1 px-4 py-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded-xl transition-colors font-medium text-sm">
+          className="flex-1 px-4 py-2.5 bg-gray-200 hover:bg-gray-200 text-gray-900 rounded-xl transition-colors font-medium text-sm">
           Tutup
         </button>
         <button onClick={handlePrint}
-          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl transition-colors font-medium text-sm">
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl transition-colors font-medium text-sm">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
@@ -268,3 +279,5 @@ export default function Struk({ struk, onClose }: Props) {
     </div>
   )
 }
+
+

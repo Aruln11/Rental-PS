@@ -11,6 +11,7 @@ export type Karyawan = {
   no_telepon: string
   komisi_persen: number
   link_token: string | null
+  akses_input: boolean
   created_at: string
 }
 

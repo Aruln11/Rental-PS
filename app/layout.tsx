@@ -11,14 +11,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id">
-      <body className="bg-gray-950 text-white min-h-screen">
+      <body className="bg-gray-50 text-gray-900 min-h-screen">
         <div className="flex min-h-screen">
           <Suspense fallback={null}>
             <Sidebar />
           </Suspense>
-          {/* md:ml-64 untuk desktop, mobile full width */}
-          <main className="flex-1 md:ml-64 p-4 md:p-6 min-w-0">
-            {children}
+          <main className="flex-1 md:ml-56 min-w-0 pt-12 md:pt-0">
+            <div className="p-4 md:p-6 max-w-7xl">
+              {children}
+            </div>
           </main>
         </div>
       </body>

@@ -24,6 +24,7 @@ export default function PelangganPage() {
   const [galeriData, setGaleriData] = useState<{ nama: string; urls: string[] } | null>(null)
   const [galeriIdx, setGaleriIdx] = useState(0)
   const [strukData, setStrukData] = useState<StrukData | null>(null)
+  const [mobileStruk, setMobileStruk] = useState<StrukData | null>(null)
   const { toasts, addToast, removeToast } = useToast()
 
   // Normalisasi identitas_url — data lama bisa berupa string, bukan array
@@ -113,9 +114,9 @@ export default function PelangganPage() {
   const statusBadge = (p: Pelanggan) => {
     const status = getStatus(p.jam_selesai, p.jam_dikembalikan)
     const config = {
-      aktif: 'bg-green-900/50 text-green-400 border border-green-700',
-      telat: 'bg-red-900/50 text-red-400 border border-red-700',
-      selesai: 'bg-gray-800 text-gray-400 border border-gray-600',
+      aktif: 'bg-green-50 text-green-700 border border-green-200',
+      telat: 'bg-red-50 text-red-600 border border-red-200',
+      selesai: 'bg-gray-100 text-gray-500 border border-gray-300',
     }
     const label = {
       aktif: '🟢 Aktif',
@@ -134,31 +135,31 @@ export default function PelangganPage() {
       <ToastContainer toasts={toasts} onRemove={removeToast} />
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Pelanggan</h1>
-          <p className="text-gray-400 text-sm mt-1">Kelola transaksi rental PS</p>
+          <h1 className="text-xl font-bold text-gray-900">Pelanggan</h1>
+          <p className="text-gray-500 text-sm mt-0.5">Kelola transaksi rental PS</p>
         </div>
         <button
           onClick={() => { setEditData(null); setIsFormOpen(true) }}
-          className="flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white px-4 py-2.5 rounded-xl font-medium transition-colors"
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl font-medium transition-colors shrink-0"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
-          Tambah Transaksi
+          <span>Tambah Transaksi</span>
         </button>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: 'Aktif', count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'aktif').length, color: 'text-green-400', bg: 'bg-green-900/20 border-green-800' },
-          { label: 'Telat', count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'telat').length, color: 'text-red-400', bg: 'bg-red-900/20 border-red-800' },
-          { label: 'Selesai', count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'selesai').length, color: 'text-gray-400', bg: 'bg-gray-800/50 border-gray-700' },
+          { label: 'Aktif', count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'aktif').length, color: 'text-green-600', bg: 'bg-green-50 border-green-200' },
+          { label: 'Telat', count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'telat').length, color: 'text-red-500', bg: 'bg-red-50 border-red-200' },
+          { label: 'Selesai', count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'selesai').length, color: 'text-gray-500', bg: 'bg-gray-100 border-gray-200' },
         ].map((stat) => (
           <div key={stat.label} className={`${stat.bg} border rounded-xl p-4`}>
-            <p className="text-gray-400 text-sm">{stat.label}</p>
+            <p className="text-gray-500 text-sm">{stat.label}</p>
             <p className={`text-2xl font-bold mt-1 ${stat.color}`}>{stat.count}</p>
           </div>
         ))}
@@ -172,8 +173,8 @@ export default function PelangganPage() {
             onClick={() => setFilterStatus(f)}
             className={`px-4 py-2 rounded-lg text-sm font-medium capitalize transition-colors ${
               filterStatus === f
-                ? 'bg-purple-600 text-white'
-                : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
             }`}
           >
             {f}
@@ -182,43 +183,121 @@ export default function PelangganPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-gray-900 border border-gray-700 rounded-2xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full" />
+            <div className="animate-spin w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full" />
           </div>
         ) : filteredList.length === 0 ? (
-          <div className="text-center py-20 text-gray-500">
+          <div className="text-center py-20 text-gray-400">
             <svg className="w-12 h-12 mx-auto mb-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <p>Belum ada transaksi</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile: card list */}
+            <div className="md:hidden p-3 space-y-2.5">
+              {filteredList.map((p) => {
+                const status = getStatus(p.jam_selesai, p.jam_dikembalikan)
+                const borderColor = status === 'aktif' ? 'border-l-green-300' : status === 'telat' ? 'border-l-red-300' : 'border-l-gray-200'
+                return (
+                  <div key={p.id} className={`bg-white rounded-xl border border-gray-100 border-l-4 ${borderColor} overflow-hidden`}>
+                    {/* Top row */}
+                    <div className="flex items-start justify-between px-4 pt-4 pb-2">
+                      <div>
+                        <p className="font-semibold text-gray-900 text-base">{p.nama}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">{p.no_telepon}</p>
+                      </div>
+                      {statusBadge(p)}
+                    </div>
+
+                    {/* Info row */}
+                    <div className="flex items-center gap-2 px-4 pb-3 flex-wrap">
+                      <span className="font-semibold text-indigo-600 text-sm">{p.ps_units?.nama}</span>
+                      <span className="text-gray-300">·</span>
+                      <span className="bg-indigo-50 text-indigo-700 border border-indigo-100 px-2.5 py-0.5 rounded-full text-xs font-medium">{p.jumlah_jam} jam</span>
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${p.metode_bayar === 'qris' ? 'bg-blue-50 text-blue-700 border border-blue-100' : 'bg-amber-50 text-amber-700 border border-amber-100'}`}>
+                        {p.metode_bayar.toUpperCase()}
+                      </span>
+                      <span className="text-gray-300">·</span>
+                      <span className="text-xs text-gray-400">{p.karyawan?.nama}</span>
+                    </div>
+
+                    {/* Bottom row */}
+                    <div className="flex items-center justify-between px-4 py-2.5 border-t border-gray-100">
+                      <span className="font-bold text-gray-900">{formatRupiah(p.total)}</span>
+                      <div className="flex items-center gap-1">
+                        {status !== 'selesai' && (
+                          <button onClick={() => setSelesaiData(p)} title="Tandai Selesai"
+                            className="flex items-center gap-1 px-2.5 py-1.5 bg-green-50 text-green-700 border border-green-200 rounded-lg text-xs font-medium hover:bg-green-100 transition-colors">
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                            </svg>
+                            Selesai
+                          </button>
+                        )}
+                        <button onClick={() => { setEditData(p); setIsFormOpen(true) }} title="Edit"
+                          className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        {/* Icon struk — mobile only, hidden di desktop */}
+                        <button
+                          onClick={() => setMobileStruk({
+                            nama: p.nama, no_telepon: p.no_telepon,
+                            ps_nama: p.ps_units?.nama ?? '', jumlah_jam: p.jumlah_jam,
+                            jam_mulai: p.jam_mulai, jam_selesai: p.jam_selesai,
+                            total: p.total, metode_bayar: p.metode_bayar,
+                            uang_dibayar: p.total, kembalian: 0,
+                            karyawan_nama: p.karyawan?.nama ?? '', created_at: p.created_at,
+                          })}
+                          title="Struk"
+                          className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          </svg>
+                        </button>
+                        <button onClick={() => setDeleteId(p.id)} title="Hapus"
+                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Desktop: tabel */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-700 bg-gray-800/50">
-                  <th className="text-left px-4 py-3 text-gray-400 text-sm font-medium">Pelanggan</th>
-                  <th className="text-left px-4 py-3 text-gray-400 text-sm font-medium">Identitas</th>
-                  <th className="text-left px-4 py-3 text-gray-400 text-sm font-medium">PS</th>
-                  <th className="text-left px-4 py-3 text-gray-400 text-sm font-medium">Waktu</th>
-                  <th className="text-left px-4 py-3 text-gray-400 text-sm font-medium">Mulai</th>
-                  <th className="text-left px-4 py-3 text-gray-400 text-sm font-medium">Selesai</th>
-                  <th className="text-left px-4 py-3 text-gray-400 text-sm font-medium">Total</th>
-                  <th className="text-left px-4 py-3 text-gray-400 text-sm font-medium">Bayar</th>
-                  <th className="text-left px-4 py-3 text-gray-400 text-sm font-medium">Karyawan</th>
-                  <th className="text-left px-4 py-3 text-gray-400 text-sm font-medium">Status</th>
-                  <th className="text-left px-4 py-3 text-gray-400 text-sm font-medium">Aksi</th>
+                <tr className="border-b border-gray-200 bg-gray-50">
+                  <th className="text-left px-4 py-3 text-gray-500 text-sm font-medium">Pelanggan</th>
+                  <th className="text-left px-4 py-3 text-gray-500 text-sm font-medium">Identitas</th>
+                  <th className="text-left px-4 py-3 text-gray-500 text-sm font-medium">PS</th>
+                  <th className="text-left px-4 py-3 text-gray-500 text-sm font-medium">Waktu</th>
+                  <th className="text-left px-4 py-3 text-gray-500 text-sm font-medium">Mulai</th>
+                  <th className="text-left px-4 py-3 text-gray-500 text-sm font-medium">Selesai</th>
+                  <th className="text-left px-4 py-3 text-gray-500 text-sm font-medium">Total</th>
+                  <th className="text-left px-4 py-3 text-gray-500 text-sm font-medium">Bayar</th>
+                  <th className="text-left px-4 py-3 text-gray-500 text-sm font-medium">Karyawan</th>
+                  <th className="text-left px-4 py-3 text-gray-500 text-sm font-medium">Status</th>
+                  <th className="text-left px-4 py-3 text-gray-500 text-sm font-medium">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredList.map((p, i) => (
-                  <tr key={p.id} className={`border-b border-gray-800 hover:bg-gray-800/30 transition-colors ${i % 2 === 0 ? '' : 'bg-gray-800/10'}`}>
+                  <tr key={p.id} className={`border-b border-gray-200 hover:bg-gray-50 transition-colors ${i % 2 === 0 ? '' : 'bg-gray-50'}`}>
                     <td className="px-4 py-3">
                       <div>
-                        <p className="text-white font-medium">{p.nama}</p>
-                        <p className="text-gray-500 text-xs">{p.no_telepon}</p>
+                        <p className="text-gray-900 font-medium">{p.nama}</p>
+                        <p className="text-gray-400 text-xs">{p.no_telepon}</p>
                       </div>
                     </td>
                     {/* Identitas thumbnail */}
@@ -232,8 +311,8 @@ export default function PelangganPage() {
                             title="Lihat identitas"
                           >
                             {urls[0].match(/\.(mp4|webm|mov)$/i) ? (
-                              <div className="w-10 h-10 rounded-lg bg-gray-800 border border-gray-600 flex items-center justify-center group-hover:border-purple-500 transition-colors">
-                                <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <div className="w-10 h-10 rounded-lg bg-white border border-gray-300 flex items-center justify-center group-hover:border-indigo-500 transition-colors">
+                                <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                                 </svg>
                               </div>
@@ -241,55 +320,55 @@ export default function PelangganPage() {
                               <img
                                 src={urls[0]}
                                 alt="Identitas"
-                                className="w-10 h-10 rounded-lg object-cover border border-gray-600 group-hover:border-purple-500 transition-colors"
+                                className="w-10 h-10 rounded-lg object-cover border border-gray-300 group-hover:border-indigo-500 transition-colors"
                               />
                             )}
                             {urls.length > 1 && (
-                              <span className="absolute -top-1.5 -right-1.5 bg-purple-600 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                              <span className="absolute -top-1.5 -right-1.5 bg-indigo-600 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
                                 {urls.length}
                               </span>
                             )}
                           </button>
                         ) : (
-                          <span className="text-gray-600 text-xs">—</span>
+                          <span className="text-gray-500 text-xs">—</span>
                         )
                       })()}
                     </td>
-                    <td className="px-4 py-3 text-purple-400 font-medium">{p.ps_units?.nama}</td>
+                    <td className="px-4 py-3 text-indigo-600 font-medium">{p.ps_units?.nama}</td>
                     <td className="px-4 py-3">
-                      <span className="bg-purple-900/30 text-purple-300 border border-purple-700 px-2 py-1 rounded-lg text-sm font-medium">
+                      <span className="bg-indigo-50 text-indigo-700 border border-indigo-300 px-2 py-1 rounded-lg text-sm font-medium">
                         {p.jumlah_jam} jam
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-300 text-sm whitespace-nowrap">
+                    <td className="px-4 py-3 text-gray-700 text-sm whitespace-nowrap">
                       {(() => {
                         const d = new Date(p.jam_mulai)
                         return (
                           <div>
                             <p>{new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(d)}</p>
-                            <p className="text-gray-300 text-xs">{new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).format(d)}</p>
+                            <p className="text-gray-700 text-xs">{new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).format(d)}</p>
                           </div>
                         )
                       })()}
                     </td>
-                    <td className="px-4 py-3 text-gray-300 text-sm whitespace-nowrap">
+                    <td className="px-4 py-3 text-gray-700 text-sm whitespace-nowrap">
                       {(() => {
                         const d = new Date(p.jam_selesai)
                         return (
                           <div>
                             <p>{new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(d)}</p>
-                            <p className="text-gray-300 text-xs">{new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).format(d)}</p>
+                            <p className="text-gray-700 text-xs">{new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).format(d)}</p>
                           </div>
                         )
                       })()}
                     </td>
-                    <td className="px-4 py-3 text-white font-medium">{formatRupiah(p.total)}</td>
+                    <td className="px-4 py-3 text-gray-900 font-medium">{formatRupiah(p.total)}</td>
                     <td className="px-4 py-3">
-                      <span className={`px-2 py-1 rounded-lg text-xs font-medium ${p.metode_bayar === 'qris' ? 'bg-blue-900/50 text-blue-400' : 'bg-yellow-900/50 text-yellow-400'}`}>
+                      <span className={`px-2 py-1 rounded-lg text-xs font-medium ${p.metode_bayar === 'qris' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'}`}>
                         {p.metode_bayar.toUpperCase()}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-300 text-sm">{p.karyawan?.nama}</td>
+                    <td className="px-4 py-3 text-gray-700 text-sm">{p.karyawan?.nama}</td>
                     <td className="px-4 py-3">{statusBadge(p)}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1">
@@ -297,7 +376,7 @@ export default function PelangganPage() {
                           <button
                             onClick={() => setSelesaiData(p)}
                             title="Tandai Selesai"
-                            className="p-1.5 text-green-400 hover:bg-green-900/30 rounded-lg transition-colors"
+                            className="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -307,7 +386,7 @@ export default function PelangganPage() {
                         <button
                           onClick={() => { setEditData(p); setIsFormOpen(true) }}
                           title="Edit"
-                          className="p-1.5 text-blue-400 hover:bg-blue-900/30 rounded-lg transition-colors"
+                          className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -316,7 +395,7 @@ export default function PelangganPage() {
                         <button
                           onClick={() => setDeleteId(p.id)}
                           title="Hapus"
-                          className="p-1.5 text-red-400 hover:bg-red-900/30 rounded-lg transition-colors"
+                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -328,7 +407,8 @@ export default function PelangganPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
@@ -354,9 +434,14 @@ export default function PelangganPage() {
         />
       </Modal>
 
-      {/* Modal Struk */}
+      {/* Modal Struk dari form */}
       <Modal isOpen={!!strukData} onClose={() => setStrukData(null)} title="Struk Transaksi" size="sm">
         {strukData && <Struk struk={strukData} onClose={() => setStrukData(null)} />}
+      </Modal>
+
+      {/* Modal Struk mobile — dari icon di card */}
+      <Modal isOpen={!!mobileStruk} onClose={() => setMobileStruk(null)} title="Struk Transaksi" size="sm">
+        {mobileStruk && <Struk struk={mobileStruk} onClose={() => setMobileStruk(null)} />}
       </Modal>
 
       {/* Konfirmasi Selesai Modal */}
@@ -376,14 +461,14 @@ export default function PelangganPage() {
         size="sm"
       >
         <div className="text-center space-y-4">
-          <div className="w-14 h-14 bg-red-900/30 rounded-full flex items-center justify-center mx-auto">
-            <svg className="w-7 h-7 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto">
+            <svg className="w-7 h-7 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <p className="text-gray-300">Yakin ingin menghapus data ini? Aksi ini tidak bisa dibatalkan.</p>
+          <p className="text-gray-700">Yakin ingin menghapus data ini? Aksi ini tidak bisa dibatalkan.</p>
           <div className="flex gap-3">
-            <button onClick={() => setDeleteId(null)} className="flex-1 px-4 py-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded-xl transition-colors">
+            <button onClick={() => setDeleteId(null)} className="flex-1 px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-900 rounded-xl transition-colors">
               Batal
             </button>
             <button onClick={() => deleteId && handleDelete(deleteId)} className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl transition-colors">
@@ -454,12 +539,12 @@ export default function PelangganPage() {
                     key={url}
                     onClick={() => setGaleriIdx(i)}
                     className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors ${
-                      i === galeriIdx ? 'border-purple-500' : 'border-gray-700 hover:border-gray-500'
+                      i === galeriIdx ? 'border-indigo-500' : 'border-gray-200 hover:border-gray-400'
                     }`}
                   >
                     {url.match(/\.(mp4|webm|mov)$/i) ? (
-                      <div className="w-full h-full bg-gray-800 flex items-center justify-center">
-                        <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <div className="w-full h-full bg-gray-100 flex items-center justify-center">
+                        <svg className="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -477,3 +562,5 @@ export default function PelangganPage() {
     </div>
   )
 }
+
+

@@ -69,7 +69,7 @@ function MonthlyBarChart({ data, selectedMonth }: { data: MonthlyItem[]; selecte
           return (
             <g key={i}>
               <line x1={PAD.left} y1={y} x2={PAD.left + chartW} y2={y}
-                stroke="#374151" strokeWidth="0.5" strokeDasharray="3,3" />
+                stroke="#e5e7eb" strokeWidth="0.5" strokeDasharray="3,3" />
               <text x={PAD.left - 4} y={y + 3.5} textAnchor="end" fill="#6B7280" fontSize="8">
                 {formatCompact(v)}
               </text>
@@ -94,21 +94,21 @@ function MonthlyBarChart({ data, selectedMonth }: { data: MonthlyItem[]; selecte
               {/* Label omset */}
               {d.curr.omset > 0 && (
                 <text x={gx + barW / 2} y={PAD.top + chartH - omsetH - 3}
-                  textAnchor="middle" fill="#C4B5FD" fontSize="7.5" fontWeight="500">
+                  textAnchor="middle" fill="#6d28d9" fontSize="7.5" fontWeight="500">
                   {formatCompact(d.curr.omset)}
                 </text>
               )}
               {/* Label laba */}
               {d.curr.laba > 0 && (
                 <text x={gx + barW + barW / 2} y={PAD.top + chartH - labaH - 3}
-                  textAnchor="middle" fill="#93C5FD" fontSize="7.5" fontWeight="500">
+                  textAnchor="middle" fill="#2563eb" fontSize="7.5" fontWeight="500">
                   {formatCompact(d.curr.laba)}
                 </text>
               )}
               {/* X label bulan */}
               <text x={gx + barW} y={PAD.top + chartH + 12}
                 textAnchor="middle"
-                fill={isSel ? '#A78BFA' : '#6B7280'}
+                fill={isSel ? '#6d28d9' : '#6B7280'}
                 fontSize="9"
                 fontWeight={isSel ? '600' : '400'}>
                 {d.label}
@@ -126,12 +126,12 @@ function MonthlyBarChart({ data, selectedMonth }: { data: MonthlyItem[]; selecte
           return (
             <g>
               <rect x={tx} y={ty} width={108} height={48} rx="6"
-                fill="#1F2937" stroke="#374151" strokeWidth="0.8" />
-              <text x={tx + 8} y={ty + 13} fill="#E5E7EB" fontSize="9" fontWeight="600">{d.label}</text>
+                fill="#ffffff" stroke="#e5e7eb" strokeWidth="0.8" />
+              <text x={tx + 8} y={ty + 13} fill="#111827" fontSize="9" fontWeight="600">{d.label}</text>
               <rect x={tx + 8} y={ty + 19} width={6} height={6} rx="1" fill="#7C3AED" />
-              <text x={tx + 18} y={ty + 25} fill="#C4B5FD" fontSize="8">Omset: {formatCompact(d.curr.omset)}</text>
+              <text x={tx + 18} y={ty + 25} fill="#6d28d9" fontSize="8">Omset: {formatCompact(d.curr.omset)}</text>
               <rect x={tx + 8} y={ty + 32} width={6} height={6} rx="1" fill="#3B82F6" />
-              <text x={tx + 18} y={ty + 38} fill="#93C5FD" fontSize="8">Laba: {formatCompact(d.curr.laba)}</text>
+              <text x={tx + 18} y={ty + 38} fill="#2563eb" fontSize="8">Laba: {formatCompact(d.curr.laba)}</text>
             </g>
           )
         })()}
@@ -192,7 +192,7 @@ function DoubleBarChart({ data }: { data: ChartItem[] }) {
           return (
             <g key={i}>
               <line x1={PAD.left} y1={y} x2={PAD.left + chartW} y2={y}
-                stroke="#374151" strokeWidth="0.5" strokeDasharray="3,3" />
+                stroke="#e5e7eb" strokeWidth="0.5" strokeDasharray="3,3" />
               <text x={PAD.left - 4} y={y + 3.5} textAnchor="end" fill="#6B7280" fontSize="8">
                 {formatCompact(v)}
               </text>
@@ -222,18 +222,18 @@ function DoubleBarChart({ data }: { data: ChartItem[] }) {
                 rx="2" fill={hov ? '#60A5FA' : '#3B82F6'} opacity="0.85" />
               {d.omset > 0 && (
                 <text x={gx + barW / 2} y={PAD.top + chartH - omsetH - 3}
-                  textAnchor="middle" fill="#C4B5FD" fontSize="7.5" fontWeight="500">
+                  textAnchor="middle" fill="#6d28d9" fontSize="7.5" fontWeight="500">
                   {formatCompact(d.omset)}
                 </text>
               )}
               {d.laba > 0 && (
                 <text x={gx + barW + barW / 2} y={PAD.top + chartH - labaH - 3}
-                  textAnchor="middle" fill="#93C5FD" fontSize="7.5" fontWeight="500">
+                  textAnchor="middle" fill="#2563eb" fontSize="7.5" fontWeight="500">
                   {formatCompact(d.laba)}
                 </text>
               )}
               <text x={gx + barW} y={PAD.top + chartH + 12}
-                textAnchor="middle" fill="#9CA3AF" fontSize="9">{d.label}</text>
+                textAnchor="middle" fill="#6B7280" fontSize="9">{d.label}</text>
             </g>
           )
         })}
@@ -248,7 +248,7 @@ function DoubleBarChart({ data }: { data: ChartItem[] }) {
           const hov = tooltip.visible && tooltip.item?.label === d.label
           return (
             <circle key={i} cx={cx} cy={cy} r={hov ? 4 : 2.5}
-              fill={hov ? '#34D399' : '#065F46'} stroke="#34D399" strokeWidth="1.5" />
+              fill={hov ? '#10b981' : '#d1fae5'} stroke="#10b981" strokeWidth="1.5" />
           )
         })}
         {/* Tooltip */}
@@ -259,14 +259,14 @@ function DoubleBarChart({ data }: { data: ChartItem[] }) {
           return (
             <g>
               <rect x={tx} y={ty} width={112} height={62} rx="6"
-                fill="#1F2937" stroke="#374151" strokeWidth="0.8" />
-              <text x={tx + 8} y={ty + 14} fill="#E5E7EB" fontSize="9" fontWeight="600">{item.label}</text>
+                fill="#ffffff" stroke="#e5e7eb" strokeWidth="0.8" />
+              <text x={tx + 8} y={ty + 14} fill="#111827" fontSize="9" fontWeight="600">{item.label}</text>
               <rect x={tx + 8} y={ty + 20} width={6} height={6} rx="1" fill="#7C3AED" />
-              <text x={tx + 18} y={ty + 26} fill="#C4B5FD" fontSize="8">Omset: {formatCompact(item.omset)}</text>
+              <text x={tx + 18} y={ty + 26} fill="#6d28d9" fontSize="8">Omset: {formatCompact(item.omset)}</text>
               <rect x={tx + 8} y={ty + 33} width={6} height={6} rx="1" fill="#3B82F6" />
-              <text x={tx + 18} y={ty + 39} fill="#93C5FD" fontSize="8">Laba: {formatCompact(item.laba)}</text>
-              <circle cx={tx + 11} cy={ty + 49} r="3" fill="#34D399" />
-              <text x={tx + 18} y={ty + 52} fill="#34D399" fontSize="8">Margin: {item.margin.toFixed(1)}%</text>
+              <text x={tx + 18} y={ty + 39} fill="#2563eb" fontSize="8">Laba: {formatCompact(item.laba)}</text>
+              <circle cx={tx + 11} cy={ty + 49} r="3" fill="#10b981" />
+              <text x={tx + 18} y={ty + 52} fill="#059669" fontSize="8">Margin: {item.margin.toFixed(1)}%</text>
             </g>
           )
         })()}
@@ -399,14 +399,14 @@ export default function LaporanPage() {
       {/* Header + Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold text-white">Laporan Keuangan</h1>
-          <p className="text-gray-400 text-sm mt-0.5">Tracking omset, laba, dan perkembangan bisnis</p>
+          <h1 className="text-xl md:text-2xl font-bold text-gray-900">Laporan Keuangan</h1>
+          <p className="text-gray-500 text-sm mt-0.5">Tracking omset, laba, dan perkembangan bisnis</p>
         </div>
         {/* Satu dropdown periode: "Oktober 2026", "September 2026", dst */}
         <select
           value={activePeriod}
           onChange={e => setSelectedPeriod(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-purple-500 cursor-pointer min-w-[170px]"
+          className="bg-white border border-gray-200 text-gray-900 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 cursor-pointer min-w-[170px]"
         >
           {periodOptions.map(p => {
             const { year, month } = decodePeriod(p)
@@ -417,45 +417,45 @@ export default function LaporanPage() {
 
       {loading ? (
         <div className="flex justify-center py-20">
-          <div className="animate-spin w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full" />
+          <div className="animate-spin w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full" />
         </div>
       ) : (
         <>
           {/* Income Statement (kiri) + Summary cards (kanan) */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 bg-gray-900 border border-gray-700 rounded-2xl p-4 md:p-5">
+            <div className="lg:col-span-2 bg-white border border-gray-200 rounded-2xl p-4 md:p-5">
               <div className="flex items-center justify-between mb-1 gap-2 flex-wrap">
-                <h2 className="text-white font-semibold text-sm md:text-base">Income Statement</h2>
-                <div className="flex bg-gray-800 border border-gray-700 rounded-lg overflow-hidden text-xs">
+                <h2 className="text-gray-900 font-semibold text-sm md:text-base">Income Statement</h2>
+                <div className="flex bg-white border border-gray-200 rounded-lg overflow-hidden text-xs">
                   <button onClick={() => setChartView('annual')}
-                    className={`px-3 py-1.5 font-medium transition-colors ${chartView === 'annual' ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}>
+                    className={`px-3 py-1.5 font-medium transition-colors ${chartView === 'annual' ? 'bg-gray-200 text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
                     Annual
                   </button>
                   <button onClick={() => setChartView('quarterly')}
-                    className={`px-3 py-1.5 font-medium transition-colors ${chartView === 'quarterly' ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}>
+                    className={`px-3 py-1.5 font-medium transition-colors ${chartView === 'quarterly' ? 'bg-gray-200 text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
                     Quarterly
                   </button>
                 </div>
               </div>
-              <p className="text-gray-500 text-xs mb-4">
+              <p className="text-gray-400 text-xs mb-4">
                 {chartView === 'quarterly' ? `Q1–Q4 ${selectedYear}` : `${last5Years[0]} – ${last5Years[4]}`}
               </p>
               <DoubleBarChart data={stockbitData} />
-              <div className="flex items-center gap-4 mt-2 pt-3 border-t border-gray-800 flex-wrap">
+              <div className="flex items-center gap-4 mt-2 pt-3 border-t border-gray-200 flex-wrap">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-8 h-2 rounded bg-purple-700 inline-block" />
-                  <span className="text-gray-400 text-xs">Omset</span>
+                  <span className="w-8 h-2 rounded bg-indigo-700 inline-block" />
+                  <span className="text-gray-500 text-xs">Omset</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-8 h-2 rounded bg-blue-500 inline-block" />
-                  <span className="text-gray-400 text-xs">Laba Bersih</span>
+                  <span className="text-gray-500 text-xs">Laba Bersih</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <svg width="24" height="10" viewBox="0 0 24 10">
-                    <line x1="0" y1="5" x2="24" y2="5" stroke="#34D399" strokeWidth="1.5" />
-                    <circle cx="12" cy="5" r="2.5" fill="#34D399" />
+                    <line x1="0" y1="5" x2="24" y2="5" stroke="#10b981" strokeWidth="1.5" />
+                    <circle cx="12" cy="5" r="2.5" fill="#10b981" />
                   </svg>
-                  <span className="text-green-400 text-xs">Net Margin</span>
+                  <span className="text-green-600 text-xs">Net Margin</span>
                 </div>
               </div>
             </div>
@@ -463,46 +463,46 @@ export default function LaporanPage() {
             {/* Summary Cards */}
             <div className="flex flex-col gap-3">
               {[
-                { label: 'Transaksi', value: `${filtered.length}x`, color: 'text-blue-400', bg: 'bg-blue-900/20 border-blue-800', icon: '📋', sub: 'Total sesi' },
-                { label: 'Omset', value: formatRupiah(omset), color: 'text-purple-400', bg: 'bg-purple-900/20 border-purple-800', icon: '💰', sub: 'Pendapatan kotor' },
-                { label: 'Komisi', value: formatRupiah(komisi), color: 'text-yellow-400', bg: 'bg-yellow-900/20 border-yellow-800', icon: '👤', sub: 'Biaya karyawan' },
-                { label: 'Laba Bersih', value: formatRupiah(labaBersih), color: 'text-green-400', bg: 'bg-green-900/20 border-green-800', icon: '📈', sub: `Margin ${omset > 0 ? ((labaBersih / omset) * 100).toFixed(1) : '0'}%` },
+                { label: 'Transaksi', value: `${filtered.length}x`, color: 'text-blue-600', bg: 'bg-blue-50 border-blue-200', icon: '📋', sub: 'Total sesi' },
+                { label: 'Omset', value: formatRupiah(omset), color: 'text-indigo-600', bg: 'bg-indigo-50 border-indigo-200', icon: '💰', sub: 'Pendapatan kotor' },
+                { label: 'Komisi', value: formatRupiah(komisi), color: 'text-amber-600', bg: 'bg-yellow-50 border-yellow-200', icon: '👤', sub: 'Biaya karyawan' },
+                { label: 'Laba Bersih', value: formatRupiah(labaBersih), color: 'text-green-600', bg: 'bg-green-50 border-green-200', icon: '📈', sub: `Margin ${omset > 0 ? ((labaBersih / omset) * 100).toFixed(1) : '0'}%` },
               ].map(s => (
                 <div key={s.label} className={`${s.bg} border rounded-2xl p-3 md:p-4 flex-1`}>
                   <div className="flex items-center gap-1.5 mb-1">
                     <span>{s.icon}</span>
-                    <p className="text-gray-400 text-xs">{s.label}</p>
+                    <p className="text-gray-500 text-xs">{s.label}</p>
                   </div>
                   <p className={`text-base md:text-lg font-bold ${s.color} truncate`}>{s.value}</p>
-                  <p className="text-gray-600 text-[10px] mt-0.5">{s.sub}</p>
+                  <p className="text-gray-500 text-[10px] mt-0.5">{s.sub}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Bar chart 12 bulan — double bar per bulan gaya Income Statement */}
-          <div className="bg-gray-900 border border-gray-700 rounded-2xl p-4 md:p-6">
+          <div className="bg-white border border-gray-200 rounded-2xl p-4 md:p-6">
             <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
               {/* Dropdown tahun sebagai judul */}
               <select
                 value={activeChartYear}
                 onChange={e => setChartYear(parseInt(e.target.value))}
-                className="bg-transparent text-white font-semibold text-sm md:text-base focus:outline-none cursor-pointer border-none appearance-none pr-5 bg-no-repeat"
+                className="bg-transparent text-gray-900 font-semibold text-sm md:text-base focus:outline-none cursor-pointer border-none appearance-none pr-5 bg-no-repeat"
                 style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`, backgroundPosition: 'right 2px center' }}
               >
                 {availableYears.map(y => (
-                  <option key={y} value={y} className="bg-gray-800">{y}</option>
+                  <option key={y} value={y} className="bg-white">{y}</option>
                 ))}
               </select>
               {/* Legend */}
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-8 h-2 rounded bg-purple-700 inline-block" />
-                  <span className="text-gray-400 text-xs">Omset</span>
+                  <span className="w-8 h-2 rounded bg-indigo-700 inline-block" />
+                  <span className="text-gray-500 text-xs">Omset</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-8 h-2 rounded bg-blue-500 inline-block" />
-                  <span className="text-gray-400 text-xs">Laba Bersih</span>
+                  <span className="text-gray-500 text-xs">Laba Bersih</span>
                 </div>
               </div>
             </div>
@@ -513,20 +513,20 @@ export default function LaporanPage() {
 
           {/* Omset per PS + Metode Bayar */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-gray-900 border border-gray-700 rounded-2xl p-4 md:p-5">
-              <h2 className="text-white font-semibold mb-3 text-sm md:text-base">Omset per PS</h2>
+            <div className="bg-white border border-gray-200 rounded-2xl p-4 md:p-5">
+              <h2 className="text-gray-900 font-semibold mb-3 text-sm md:text-base">Omset per PS</h2>
               {Object.keys(perPS).length === 0 ? (
-                <p className="text-gray-500 text-sm">Tidak ada data</p>
+                <p className="text-gray-400 text-sm">Tidak ada data</p>
               ) : (
                 <div className="space-y-3">
                   {Object.entries(perPS).sort((a, b) => b[1].total - a[1].total).map(([nama, data]) => (
                     <div key={nama}>
                       <div className="flex justify-between text-sm mb-1">
-                        <span className="text-white">{nama}</span>
-                        <span className="text-gray-400 text-xs">{data.count}x · {formatRupiah(data.total)}</span>
+                        <span className="text-gray-900">{nama}</span>
+                        <span className="text-gray-500 text-xs">{data.count}x · {formatRupiah(data.total)}</span>
                       </div>
-                      <div className="h-1.5 bg-gray-800 rounded-full">
-                        <div className="h-1.5 bg-purple-500 rounded-full"
+                      <div className="h-1.5 bg-gray-100 rounded-full">
+                        <div className="h-1.5 bg-indigo-500 rounded-full"
                           style={{ width: `${omset > 0 ? (data.total / omset) * 100 : 0}%` }} />
                       </div>
                     </div>
@@ -535,10 +535,10 @@ export default function LaporanPage() {
               )}
             </div>
 
-            <div className="bg-gray-900 border border-gray-700 rounded-2xl p-4 md:p-5">
-              <h2 className="text-white font-semibold mb-3 text-sm md:text-base">Metode Pembayaran</h2>
+            <div className="bg-white border border-gray-200 rounded-2xl p-4 md:p-5">
+              <h2 className="text-gray-900 font-semibold mb-3 text-sm md:text-base">Metode Pembayaran</h2>
               {omset === 0 ? (
-                <p className="text-gray-500 text-sm">Tidak ada data</p>
+                <p className="text-gray-400 text-sm">Tidak ada data</p>
               ) : (
                 <div className="space-y-3">
                   {[
@@ -549,10 +549,10 @@ export default function LaporanPage() {
                     return (
                       <div key={m.label}>
                         <div className="flex justify-between text-sm mb-1">
-                          <span className="text-white">{m.label}</span>
-                          <span className="text-gray-400 text-xs">{pct.toFixed(1)}% · {formatRupiah(m.value)}</span>
+                          <span className="text-gray-900">{m.label}</span>
+                          <span className="text-gray-500 text-xs">{pct.toFixed(1)}% · {formatRupiah(m.value)}</span>
                         </div>
-                        <div className="h-1.5 bg-gray-800 rounded-full">
+                        <div className="h-1.5 bg-gray-100 rounded-full">
                           <div className={`h-1.5 ${m.color} rounded-full`} style={{ width: `${pct}%` }} />
                         </div>
                       </div>
@@ -564,21 +564,21 @@ export default function LaporanPage() {
           </div>
 
           {/* Tabel transaksi */}
-          <div className="bg-gray-900 border border-gray-700 rounded-2xl overflow-hidden">
-            <div className="p-4 md:p-5 border-b border-gray-700">
-              <h2 className="text-white font-semibold text-sm md:text-base">
+          <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+            <div className="p-4 md:p-5 border-b border-gray-200">
+              <h2 className="text-gray-900 font-semibold text-sm md:text-base">
                 Detail Transaksi — {BULAN_FULL[selectedMonth]} {selectedYear} ({filtered.length})
               </h2>
             </div>
             {filtered.length === 0 ? (
-              <div className="text-center py-12 text-gray-500 text-sm">Tidak ada transaksi pada periode ini</div>
+              <div className="text-center py-12 text-gray-400 text-sm">Tidak ada transaksi pada periode ini</div>
             ) : (
               <div className="overflow-x-auto max-h-72 overflow-y-auto">
                 <table className="w-full text-xs md:text-sm">
-                  <thead className="sticky top-0 bg-gray-800">
+                  <thead className="sticky top-0 bg-gray-50">
                     <tr>
                       {['Tanggal', 'Pelanggan', 'PS', 'Total', 'Komisi', 'Laba', 'Bayar'].map(h => (
-                        <th key={h} className="text-left px-3 md:px-4 py-3 text-gray-400 font-medium whitespace-nowrap">{h}</th>
+                        <th key={h} className="text-left px-3 md:px-4 py-3 text-gray-500 font-medium whitespace-nowrap">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -586,17 +586,17 @@ export default function LaporanPage() {
                     {filtered.map((t, i) => {
                       const k = t.karyawan ? (t.total * t.karyawan.komisi_persen) / 100 : 0
                       return (
-                        <tr key={t.id} className={`border-b border-gray-800 hover:bg-gray-800/30 ${i % 2 === 0 ? '' : 'bg-gray-800/10'}`}>
-                          <td className="px-3 md:px-4 py-2.5 text-gray-400 whitespace-nowrap">
+                        <tr key={t.id} className={`border-b border-gray-200 hover:bg-gray-50 ${i % 2 === 0 ? '' : 'bg-gray-50'}`}>
+                          <td className="px-3 md:px-4 py-2.5 text-gray-500 whitespace-nowrap">
                             {new Date(t.created_at).toLocaleDateString('id-ID')}
                           </td>
-                          <td className="px-3 md:px-4 py-2.5 text-white">{t.nama}</td>
-                          <td className="px-3 md:px-4 py-2.5 text-purple-400">{t.ps_units?.nama}</td>
-                          <td className="px-3 md:px-4 py-2.5 text-white font-medium whitespace-nowrap">{formatRupiah(t.total)}</td>
-                          <td className="px-3 md:px-4 py-2.5 text-yellow-400 whitespace-nowrap">{formatRupiah(k)}</td>
-                          <td className="px-3 md:px-4 py-2.5 text-green-400 font-medium whitespace-nowrap">{formatRupiah(t.total - k)}</td>
+                          <td className="px-3 md:px-4 py-2.5 text-gray-900">{t.nama}</td>
+                          <td className="px-3 md:px-4 py-2.5 text-indigo-600">{t.ps_units?.nama}</td>
+                          <td className="px-3 md:px-4 py-2.5 text-gray-900 font-medium whitespace-nowrap">{formatRupiah(t.total)}</td>
+                          <td className="px-3 md:px-4 py-2.5 text-amber-600 whitespace-nowrap">{formatRupiah(k)}</td>
+                          <td className="px-3 md:px-4 py-2.5 text-green-600 font-medium whitespace-nowrap">{formatRupiah(t.total - k)}</td>
                           <td className="px-3 md:px-4 py-2.5">
-                            <span className={`px-2 py-0.5 rounded text-xs ${t.metode_bayar === 'qris' ? 'bg-blue-900/50 text-blue-400' : 'bg-yellow-900/50 text-yellow-400'}`}>
+                            <span className={`px-2 py-0.5 rounded text-xs ${t.metode_bayar === 'qris' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'}`}>
                               {t.metode_bayar.toUpperCase()}
                             </span>
                           </td>
@@ -613,3 +613,5 @@ export default function LaporanPage() {
     </div>
   )
 }
+
+
