@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useEffect, use } from 'react'
+import { useState, useEffect, use, useCallback, useRef } from 'react'
 import { supabase, type Karyawan, type Pelanggan, type PsUnit } from '@/lib/supabase'
 import { formatRupiah, formatDateTime, hitungJamSelesai, getStatus } from '@/lib/utils'
 import type { StrukData } from '@/app/pelanggan/FormPelanggan'
 import Struk from '@/app/pelanggan/Struk'
+import { useRealtime } from '@/hooks/useRealtime'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,16 +42,21 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
       .then(({ data }) => { if (!data) { setNotFound(true); setLoading(false) } else setKaryawan(data) })
   }, [token])
 
-  useEffect(() => {
-    if (!karyawan) return
+  const fetchTransaksi = useCallback(async (k: Karyawan, f: FilterPendapatan) => {
     setLoading(true)
-    let q = supabase.from('pelanggan').select('*, ps_units(*)').eq('karyawan_id', karyawan.id).order('created_at', { ascending: false })
+    let q = supabase.from('pelanggan').select('*, ps_units(*)').eq('karyawan_id', k.id).order('created_at', { ascending: false })
     const now = new Date()
-    if (filter === 'hari_ini') q = q.gte('created_at', new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString())
-    else if (filter === 'minggu_ini') { const d = now.getDay(); q = q.gte('created_at', new Date(now.getFullYear(), now.getMonth(), now.getDate() - d + (d === 0 ? -6 : 1)).toISOString()) }
-    else if (filter === 'bulan_ini') q = q.gte('created_at', new Date(now.getFullYear(), now.getMonth(), 1).toISOString())
-    q.then(({ data }) => { if (data) setTransaksi(data as Pelanggan[]); setLoading(false) })
-  }, [karyawan, filter])
+    if (f === 'hari_ini') q = q.gte('created_at', new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString())
+    else if (f === 'minggu_ini') { const d = now.getDay(); q = q.gte('created_at', new Date(now.getFullYear(), now.getMonth(), now.getDate() - d + (d === 0 ? -6 : 1)).toISOString()) }
+    else if (f === 'bulan_ini') q = q.gte('created_at', new Date(now.getFullYear(), now.getMonth(), 1).toISOString())
+    const { data } = await q
+    if (data) setTransaksi(data as Pelanggan[])
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    if (karyawan) fetchTransaksi(karyawan, filter)
+  }, [karyawan, filter, fetchTransaksi])
 
   const fetchInputData = async (k: Karyawan) => {
     setLoadingPelanggan(true)
@@ -69,6 +75,23 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
   }
 
   useEffect(() => { if (karyawan?.akses_input) fetchInputData(karyawan) }, [karyawan])
+
+  // Ref nilai terbaru untuk callback realtime
+  const karyawanRef = useRef<Karyawan | null>(null)
+  const filterRef = useRef<FilterPendapatan>(filter)
+  karyawanRef.current = karyawan
+  filterRef.current = filter
+
+  // Realtime: komisi & transaksi refresh otomatis tanpa reload
+  useRealtime(['pelanggan', 'karyawan', 'ps_units'], () => {
+    const k = karyawanRef.current
+    if (!k) return
+    // Refresh data karyawan (rate komisi bisa berubah)
+    supabase.from('karyawan').select('*').eq('id', k.id).single()
+      .then(({ data }) => { if (data) setKaryawan(data) })
+    fetchTransaksi(k, filterRef.current)
+    if (k.akses_input) fetchInputData(k)
+  })
 
   const selectedPs = psUnits.find(p => p.id === form.ps_id)
   const jumlahJam = parseInt(form.jumlah_jam) || 0
@@ -137,11 +160,14 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
         ps_id: form.ps_id, jumlah_jam: jumlahJam,
         jam_mulai: mulai.toISOString(), jam_selesai: selesai.toISOString(),
         total, metode_bayar: form.metode_bayar, karyawan_id: karyawan.id,
+        komisi_persen_snapshot: karyawan.komisi_persen,
         status: getStatus(selesai.toISOString(), editPelanggan?.jam_dikembalikan ?? null),
       }
       let error
       if (editPelanggan) {
-        ({ error } = await supabase.from('pelanggan').update(payload).eq('id', editPelanggan.id))
+        // Edit transaksi: snapshot komisi tidak diubah (riwayat tetap)
+        const { komisi_persen_snapshot, ...payloadTanpaSnapshot } = payload
+        ;({ error } = await supabase.from('pelanggan').update(payloadTanpaSnapshot).eq('id', editPelanggan.id))
       } else {
         ({ error } = await supabase.from('pelanggan').insert({ ...payload }))
       }
@@ -194,8 +220,10 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
   )
 
   const totalOmset = transaksi.reduce((s, t) => s + t.total, 0)
-  const totalKomisi = transaksi.reduce((s, t) => s + (t.total * (karyawan?.komisi_persen ?? 0)) / 100, 0)
-  const komisiLunas = transaksi.filter(t => t.komisi_dibayar).reduce((s, t) => s + (t.total * (karyawan?.komisi_persen ?? 0)) / 100, 0)
+  // Gunakan snapshot komisi transaksi; fallback ke rate sekarang untuk data lama yang belum di-backfill
+  const komisiPerTransaksi = (t: Pelanggan) => (t.total * (t.komisi_persen_snapshot ?? karyawan?.komisi_persen ?? 0)) / 100
+  const totalKomisi = transaksi.reduce((s, t) => s + komisiPerTransaksi(t), 0)
+  const komisiLunas = transaksi.filter(t => t.komisi_dibayar).reduce((s, t) => s + komisiPerTransaksi(t), 0)
   const bisaDitarik = totalKomisi - komisiLunas
 
   /* ── Modal helper ── */
@@ -419,7 +447,7 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
                   ) : (
                     <div>
                       {transaksi.map((t, i) => {
-                        const k = (t.total * (karyawan?.komisi_persen ?? 0)) / 100
+                        const k = komisiPerTransaksi(t)
                         return (
                           <div key={t.id} className={`flex items-center gap-3 px-4 py-3.5 ${i > 0 ? 'border-t border-gray-50' : ''}`}>
                             <div className={`w-2 h-2 rounded-full flex-shrink-0 mt-0.5 ${t.komisi_dibayar ? 'bg-green-400' : 'bg-amber-400'}`} />

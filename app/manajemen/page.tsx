@@ -6,6 +6,7 @@ import { formatRupiah } from '@/lib/utils'
 import Modal from '@/components/Modal'
 import ToastContainer from '@/components/ToastContainer'
 import { useToast } from '@/hooks/useToast'
+import { useRealtime } from '@/hooks/useRealtime'
 
 export default function ManajemenPage() {
   const [psUnits, setPsUnits] = useState<(PsUnit & { sedang_dipakai?: number })[]>([])
@@ -43,6 +44,9 @@ export default function ManajemenPage() {
   }, [])
 
   useEffect(() => { fetchPsUnits() }, [fetchPsUnits])
+
+  // Realtime: refresh otomatis saat PS diubah/ditambah/dihapus atau transaksi berubah
+  useRealtime(['ps_units', 'pelanggan'], () => { fetchPsUnits() })
 
   const handleSave = async (ps: PsUnit) => {
     const newHarga = parseInt(editHarga[ps.id])

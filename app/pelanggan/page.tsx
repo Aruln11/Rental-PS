@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/useToast'
 import FormPelanggan from './FormPelanggan'
 import KonfirmasiSelesai from './KonfirmasiSelesai'
 import Struk from './Struk'
+import { useRealtime } from '@/hooks/useRealtime'
 import type { StrukData } from './FormPelanggan'
 
 export default function PelangganPage() {
@@ -65,6 +66,9 @@ export default function PelangganPage() {
   useEffect(() => {
     fetchData()
   }, [fetchData])
+
+  // Realtime: refresh otomatis saat ada perubahan data
+  useRealtime(['pelanggan', 'ps_units', 'karyawan'], () => { fetchData() })
 
   // Auto-update status setiap menit
   useEffect(() => {

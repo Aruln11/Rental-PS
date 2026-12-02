@@ -39,6 +39,7 @@ export type Pelanggan = {
   status: 'aktif' | 'telat' | 'selesai'
   komisi_dibayar: boolean
   komisi_dibayar_at: string | null
+  komisi_persen_snapshot: number | null
   created_at: string
   ps_units?: PsUnit
   karyawan?: Karyawan

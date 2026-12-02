@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase, type Karyawan, type Pelanggan } from '@/lib/supabase'
 import { formatRupiah, formatDateTime, generateKaryawanId } from '@/lib/utils'
 import Modal from '@/components/Modal'
 import ToastContainer from '@/components/ToastContainer'
 import { useToast } from '@/hooks/useToast'
+import { useRealtime } from '@/hooks/useRealtime'
 
 type FilterPendapatan = 'hari_ini' | 'minggu_ini' | 'bulan_ini' | 'semua'
 const filterLabel: Record<FilterPendapatan, string> = {
@@ -38,6 +39,19 @@ export default function KaryawanPage() {
   }, [])
 
   useEffect(() => { fetchKaryawan() }, [fetchKaryawan])
+
+  // Ref agar callback realtime selalu memakai nilai terbaru
+  const selectedKaryawanRef = useRef<Karyawan | null>(null)
+  const filterPendapatanRef = useRef<FilterPendapatan>(filterPendapatan)
+  selectedKaryawanRef.current = selectedKaryawan
+  filterPendapatanRef.current = filterPendapatan
+
+  // Realtime: daftar karyawan & transaksi komisi refresh otomatis
+  useRealtime(['karyawan', 'pelanggan'], () => {
+    fetchKaryawan()
+    const k = selectedKaryawanRef.current
+    if (k) fetchTransaksiKaryawan(k.id, filterPendapatanRef.current)
+  })
 
   const generateToken = () => {
     const arr = new Uint8Array(24)
@@ -148,8 +162,10 @@ export default function KaryawanPage() {
   const inputClass = (field: string) =>
     `w-full bg-white border ${errors[field] ? 'border-red-500' : 'border-gray-300'} rounded-xl px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-indigo-500 transition-colors`
 
-  const totalKomisi = transaksiKaryawan.reduce((s, t) => s + (t.total * (selectedKaryawan?.komisi_persen ?? 0)) / 100, 0)
-  const komisiLunas = transaksiKaryawan.filter(t => t.komisi_dibayar).reduce((s, t) => s + (t.total * (selectedKaryawan?.komisi_persen ?? 0)) / 100, 0)
+  // Gunakan snapshot komisi per transaksi; fallback ke rate sekarang untuk data lama
+  const komisiPerTransaksi = (t: Pelanggan) => (t.total * (t.komisi_persen_snapshot ?? selectedKaryawan?.komisi_persen ?? 0)) / 100
+  const totalKomisi = transaksiKaryawan.reduce((s, t) => s + komisiPerTransaksi(t), 0)
+  const komisiLunas = transaksiKaryawan.filter(t => t.komisi_dibayar).reduce((s, t) => s + komisiPerTransaksi(t), 0)
   const komisiPending = totalKomisi - komisiLunas
   const totalTransaksi = transaksiKaryawan.reduce((s, t) => s + t.total, 0)
   const belumDibayarCount = transaksiKaryawan.filter(t => !t.komisi_dibayar).length
@@ -447,7 +463,7 @@ export default function KaryawanPage() {
               ) : (
                 <div className="max-h-72 overflow-y-auto">
                   {transaksiKaryawan.map((t, i) => {
-                    const komisiNominal = (t.total * selectedKaryawan.komisi_persen) / 100
+                    const komisiNominal = komisiPerTransaksi(t)
                     const lunas = t.komisi_dibayar
                     return (
                       <div key={t.id} className={`flex items-center gap-3 px-4 py-3.5 ${i > 0 ? 'border-t border-gray-50' : ''} hover:bg-gray-50 transition-colors`}>

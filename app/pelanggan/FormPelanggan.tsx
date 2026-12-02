@@ -150,10 +150,17 @@ export default function FormPelanggan({ editData, karyawanList, psUnits, onSucce
         metode_bayar: form.metode_bayar,
         karyawan_id: form.karyawan_id,
         status: getStatus(selesai.toISOString(), editData?.jam_dikembalikan ?? null),
+        komisi_persen_snapshot: karyawan?.komisi_persen ?? 0,
       }
 
       if (editData) {
-        const { error } = await supabase.from('pelanggan').update(payload).eq('id', editData.id)
+        // Saat edit: jangan ubah snapshot komisi transaksi lama,
+        // kecuali karyawan-nya diganti (maka ikuti rate karyawan baru)
+        const { komisi_persen_snapshot, ...payloadTanpaSnapshot } = payload
+        const gantiKaryawan = form.karyawan_id !== editData.karyawan_id
+        const { error } = await supabase.from('pelanggan')
+          .update(gantiKaryawan ? payload : payloadTanpaSnapshot)
+          .eq('id', editData.id)
         if (error) throw error
         onSuccess()
       } else {

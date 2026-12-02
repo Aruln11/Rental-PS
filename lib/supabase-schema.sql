@@ -17,6 +17,15 @@ CREATE TABLE IF NOT EXISTS ps_units (
   jumlah_unit INTEGER NOT NULL DEFAULT 1
 );
 
+-- MIGRATION: kolom jumlah_unit belum ada di tabel yang sudah berjalan.
+-- Ini penyebab gagal tambah/edit PS di halaman Manajemen. Jalankan:
+-- ALTER TABLE ps_units ADD COLUMN IF NOT EXISTS jumlah_unit INTEGER NOT NULL DEFAULT 1;
+
+-- MIGRATION: aktifkan realtime (untuk fitur refresh otomatis tanpa reload)
+-- ALTER PUBLICATION supabase_realtime ADD TABLE pelanggan;
+-- ALTER PUBLICATION supabase_realtime ADD TABLE ps_units;
+-- ALTER PUBLICATION supabase_realtime ADD TABLE karyawan;
+
 -- Insert default PS 1-5
 INSERT INTO ps_units (nama, harga_per_jam) VALUES
   ('PS 1', 15000),
@@ -41,11 +50,26 @@ CREATE TABLE IF NOT EXISTS pelanggan (
   metode_bayar TEXT NOT NULL CHECK (metode_bayar IN ('qris', 'cash')),
   karyawan_id TEXT NOT NULL REFERENCES karyawan(id),
   status TEXT NOT NULL DEFAULT 'aktif' CHECK (status IN ('aktif', 'telat', 'selesai')),
+  komisi_persen_snapshot NUMERIC(5,2),
+  komisi_dibayar BOOLEAN NOT NULL DEFAULT FALSE,
+  komisi_dibayar_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- Jika tabel sudah ada sebelumnya, jalankan migration ini:
 -- ALTER TABLE pelanggan ALTER COLUMN identitas_url TYPE TEXT[] USING CASE WHEN identitas_url IS NULL THEN NULL ELSE ARRAY[identitas_url] END;
+
+-- MIGRATION: snapshot komisi per transaksi (agar riwayat tidak ikut berubah saat rate komisi diubah)
+-- ALTER TABLE pelanggan ADD COLUMN IF NOT EXISTS komisi_persen_snapshot NUMERIC(5,2);
+-- ALTER TABLE pelanggan ADD COLUMN IF NOT EXISTS komisi_dibayar BOOLEAN NOT NULL DEFAULT FALSE;
+-- ALTER TABLE pelanggan ADD COLUMN IF NOT EXISTS komisi_dibayar_at TIMESTAMPTZ;
+--
+-- Backfill: isi snapshot transaksi lama dengan komisi rate SAAT INI.
+-- PENTING: jalankan backfill ini SEBELUM mengubah rate komisi karyawan,
+-- supaya transaksi lama terkunci di rate yang berlaku saat transaksi terjadi.
+-- UPDATE pelanggan SET komisi_persen_snapshot = k.komisi_persen
+-- FROM karyawan k
+-- WHERE pelanggan.karyawan_id = k.id AND pelanggan.komisi_persen_snapshot IS NULL;
 
 -- Storage bucket untuk identitas
 INSERT INTO storage.buckets (id, name, public) VALUES ('identitas', 'identitas', true)

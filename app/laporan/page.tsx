@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase, type Pelanggan } from '@/lib/supabase'
 import { formatRupiah } from '@/lib/utils'
+import { useRealtime } from '@/hooks/useRealtime'
 
 type ChartView = 'annual' | 'quarterly'
 
@@ -294,6 +295,9 @@ export default function LaporanPage() {
 
   useEffect(() => { fetchData() }, [fetchData])
 
+  // Realtime: laporan refresh otomatis saat ada transaksi baru
+  useRealtime(['pelanggan', 'karyawan'], () => { fetchData() })
+
   // Set periode default ke bulan ini — hanya di client setelah mount
   useEffect(() => {
     const now = new Date()
@@ -332,7 +336,7 @@ export default function LaporanPage() {
     return d.getFullYear() === selectedYear && d.getMonth() === selectedMonth
   })
   const omset = filtered.reduce((s, t) => s + t.total, 0)
-  const komisi = filtered.reduce((s, t) => s + (t.karyawan ? (t.total * t.karyawan.komisi_persen) / 100 : 0), 0)
+  const komisi = filtered.reduce((s, t) => s + (t.karyawan ? (t.total * (t.komisi_persen_snapshot ?? t.karyawan.komisi_persen)) / 100 : 0), 0)
   const labaBersih = omset - komisi
 
   // Income Statement — Annual: 5 tahun terakhir dari tahun dipilih
@@ -340,7 +344,7 @@ export default function LaporanPage() {
   const annualData: ChartItem[] = last5Years.map(year => {
     const items = transaksi.filter(t => new Date(t.created_at).getFullYear() === year)
     const total = items.reduce((s, t) => s + t.total, 0)
-    const k = items.reduce((s, t) => s + (t.karyawan ? (t.total * t.karyawan.komisi_persen) / 100 : 0), 0)
+    const k = items.reduce((s, t) => s + (t.karyawan ? (t.total * (t.komisi_persen_snapshot ?? t.karyawan.komisi_persen)) / 100 : 0), 0)
     const laba = total - k
     return { label: String(year), omset: total, laba, margin: total > 0 ? (laba / total) * 100 : 0 }
   })
@@ -353,7 +357,7 @@ export default function LaporanPage() {
       return d.getFullYear() === selectedYear && d.getMonth() >= start && d.getMonth() < start + 3
     })
     const total = items.reduce((s, t) => s + t.total, 0)
-    const k = items.reduce((s, t) => s + (t.karyawan ? (t.total * t.karyawan.komisi_persen) / 100 : 0), 0)
+    const k = items.reduce((s, t) => s + (t.karyawan ? (t.total * (t.komisi_persen_snapshot ?? t.karyawan.komisi_persen)) / 100 : 0), 0)
     const laba = total - k
     return { label: q, omset: total, laba, margin: total > 0 ? (laba / total) * 100 : 0 }
   })
@@ -372,7 +376,7 @@ export default function LaporanPage() {
       return d.getFullYear() === activeChartYear && d.getMonth() === i
     })
     const total = items.reduce((s, t) => s + t.total, 0)
-    const k = items.reduce((s, t) => s + (t.karyawan ? (t.total * t.karyawan.komisi_persen) / 100 : 0), 0)
+    const k = items.reduce((s, t) => s + (t.karyawan ? (t.total * (t.komisi_persen_snapshot ?? t.karyawan.komisi_persen)) / 100 : 0), 0)
     return {
       label: BULAN_SHORT[i],
       curr: { omset: total, laba: total - k },
@@ -584,7 +588,7 @@ export default function LaporanPage() {
                   </thead>
                   <tbody>
                     {filtered.map((t, i) => {
-                      const k = t.karyawan ? (t.total * t.karyawan.komisi_persen) / 100 : 0
+                      const k = t.karyawan ? (t.total * (t.komisi_persen_snapshot ?? t.karyawan.komisi_persen)) / 100 : 0
                       return (
                         <tr key={t.id} className={`border-b border-gray-200 hover:bg-gray-50 ${i % 2 === 0 ? '' : 'bg-gray-50'}`}>
                           <td className="px-3 md:px-4 py-2.5 text-gray-500 whitespace-nowrap">
