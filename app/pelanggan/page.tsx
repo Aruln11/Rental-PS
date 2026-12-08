@@ -22,6 +22,7 @@ export default function PelangganPage() {
   const [selesaiData, setSelesaiData] = useState<Pelanggan | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [filterStatus, setFilterStatus] = useState<string>('semua')
+  const [searchKode, setSearchKode] = useState<string>('')
   const [galeriData, setGaleriData] = useState<{ nama: string; urls: string[] } | null>(null)
   const [galeriIdx, setGaleriIdx] = useState(0)
   const [strukData, setStrukData] = useState<StrukData | null>(null)
@@ -111,74 +112,74 @@ export default function PelangganPage() {
 
   const filteredList = pelangganList.filter((p) => {
     const status = getStatus(p.jam_selesai, p.jam_dikembalikan)
-    if (filterStatus === 'semua') return true
-    return status === filterStatus
+    if (filterStatus !== 'semua' && status !== filterStatus) return false
+    if (searchKode.trim()) {
+      const q = searchKode.trim().toLowerCase()
+      return (p.kode_transaksi ?? '').toLowerCase().includes(q)
+    }
+    return true
   })
 
   const statusBadge = (p: Pelanggan) => {
     const status = getStatus(p.jam_selesai, p.jam_dikembalikan)
     const config = {
-      aktif: 'bg-green-50 text-green-700 border border-green-200',
-      telat: 'bg-red-50 text-red-600 border border-red-200',
-      selesai: 'bg-gray-100 text-gray-500 border border-gray-300',
+      aktif:   { dot: 'bg-green-500', text: 'text-green-700', bg: 'bg-[#E3F6EB]', label: 'Aktif' },
+      telat:   { dot: 'bg-red-500',   text: 'text-red-600',   bg: 'bg-[#FEECEA]', label: 'Telat' },
+      selesai: { dot: 'bg-gray-400',  text: 'text-gray-500',  bg: 'bg-[#ECEDF4]', label: 'Selesai' },
     }
-    const label = {
-      aktif: '🟢 Aktif',
-      telat: '🔴 Telat',
-      selesai: '✅ Selesai',
-    }
+    const c = config[status]
     return (
-      <span className={`px-2 py-1 rounded-lg text-xs font-medium ${config[status]}`}>
-        {label[status]}
+      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${c.bg} ${c.text}`}>
+        <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`} />
+        {c.label}
       </span>
     )
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 bg-[#F5F6FA] min-h-screen p-4 md:p-6">
       <ToastContainer toasts={toasts} onRemove={removeToast} />
 
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Pelanggan</h1>
-          <p className="text-gray-500 text-sm mt-0.5">Kelola transaksi rental PS</p>
+          <h1 className="text-2xl font-bold text-[#1B1D2A]">Pelanggan</h1>
+          <p className="text-gray-400 text-sm mt-0.5">Kelola transaksi rental PS</p>
         </div>
         <button
           onClick={() => { setEditData(null); setIsFormOpen(true) }}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl font-medium transition-colors shrink-0"
+          className="w-11 h-11 flex items-center justify-center bg-[#5B3FF0] hover:bg-indigo-700 text-white rounded-2xl shadow-md transition-colors shrink-0"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
           </svg>
-          <span>Tambah Transaksi</span>
         </button>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
-          { label: 'Aktif', count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'aktif').length, color: 'text-green-600', bg: 'bg-green-50 border-green-200' },
-          { label: 'Telat', count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'telat').length, color: 'text-red-500', bg: 'bg-red-50 border-red-200' },
-          { label: 'Selesai', count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'selesai').length, color: 'text-gray-500', bg: 'bg-gray-100 border-gray-200' },
+          { label: 'Aktif',   count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'aktif').length,   color: 'text-green-600', bg: 'bg-[#E3F6EB]' },
+          { label: 'Telat',   count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'telat').length,   color: 'text-red-500',   bg: 'bg-[#FEECEA]' },
+          { label: 'Selesai', count: pelangganList.filter(p => getStatus(p.jam_selesai, p.jam_dikembalikan) === 'selesai').length, color: 'text-gray-500',  bg: 'bg-[#ECEDF4]' },
         ].map((stat) => (
-          <div key={stat.label} className={`${stat.bg} border rounded-xl p-4`}>
-            <p className="text-gray-500 text-sm">{stat.label}</p>
-            <p className={`text-2xl font-bold mt-1 ${stat.color}`}>{stat.count}</p>
+          <div key={stat.label} className={`${stat.bg} rounded-2xl p-4`}>
+            <p className="text-gray-500 text-xs font-medium">{stat.label}</p>
+            <p className={`text-3xl font-bold mt-1 ${stat.color}`}>{stat.count}</p>
           </div>
         ))}
       </div>
 
       {/* Filter */}
-      <div className="flex gap-2">
+      <div className="flex gap-2 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {['semua', 'aktif', 'telat', 'selesai'].map((f) => (
           <button
             key={f}
             onClick={() => setFilterStatus(f)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium capitalize transition-colors ${
+            className={`px-5 py-2 rounded-full text-sm font-semibold capitalize transition-colors whitespace-nowrap ${
               filterStatus === f
-                ? 'bg-indigo-600 text-white'
-                : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                ? 'bg-[#5B3FF0] text-white shadow-sm'
+                : 'bg-white text-gray-500 hover:bg-gray-100'
             }`}
           >
             {f}
@@ -186,8 +187,29 @@ export default function PelangganPage() {
         ))}
       </div>
 
+      {/* Search kode */}
+      <div className="relative mt-4">
+        <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="text"
+          value={searchKode}
+          onChange={(e) => setSearchKode(e.target.value)}
+          placeholder="Cari kode transaksi"
+          className="w-full pl-11 pr-4 py-3 bg-white border-0 rounded-2xl text-sm text-[#1B1D2A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#5B3FF0]/30 shadow-sm transition-all"
+        />
+        {searchKode && (
+          <button onClick={() => setSearchKode('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        )}
+      </div>
+
       {/* Table */}
-      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+      <div className="md:bg-white md:border md:border-gray-200 md:rounded-2xl md:overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <div className="animate-spin w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full" />
@@ -202,55 +224,62 @@ export default function PelangganPage() {
         ) : (
           <>
             {/* Mobile: card list */}
-            <div className="md:hidden p-3 space-y-2.5">
+            <div className="md:hidden space-y-3 mt-4">
               {filteredList.map((p) => {
                 const status = getStatus(p.jam_selesai, p.jam_dikembalikan)
-                const borderColor = status === 'aktif' ? 'border-l-green-300' : status === 'telat' ? 'border-l-red-300' : 'border-l-gray-200'
+                const isAktif = status === 'aktif'
+                const isTelat = status === 'telat'
+                const cardBg = isAktif ? 'bg-[#E3F6EB]' : isTelat ? 'bg-[#FEECEA]' : 'bg-white'
                 return (
-                  <div key={p.id} className={`bg-white rounded-xl border border-gray-100 border-l-4 ${borderColor} overflow-hidden`}>
-                    {/* Top row */}
-                    <div className="flex items-start justify-between px-4 pt-4 pb-2">
+                  <div key={p.id} className={`${cardBg} rounded-[18px] p-[14px] flex flex-col gap-3 shadow-sm ring-1 ring-[#E4E6EF] box-border`}>
+
+                    {/* Row 1: nama + kode + status */}
+                    <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-semibold text-gray-900 text-base">{p.nama}</p>
-                        <p className="text-xs text-gray-400 mt-0.5">{p.no_telepon}</p>
+                        <p className="font-bold text-[#1B1D2A] text-base leading-tight">{p.nama}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">Kode: {p.kode_transaksi ?? '—'}</p>
                       </div>
                       {statusBadge(p)}
                     </div>
 
-                    {/* Info row */}
-                    <div className="flex items-center gap-2 px-4 pb-3 flex-wrap">
-                      <span className="font-semibold text-indigo-600 text-sm">{p.ps_units?.nama}</span>
-                      <span className="text-gray-300">·</span>
-                      <span className="bg-indigo-50 text-indigo-700 border border-indigo-100 px-2.5 py-0.5 rounded-full text-xs font-medium">{p.jumlah_jam} jam</span>
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${p.metode_bayar === 'qris' ? 'bg-blue-50 text-blue-700 border border-blue-100' : 'bg-amber-50 text-amber-700 border border-amber-100'}`}>
-                        {p.metode_bayar.toUpperCase()}
-                      </span>
-                      <span className="text-gray-300">·</span>
-                      <span className="text-xs text-gray-400">{p.karyawan?.nama}</span>
+                    {/* Row 2: strip 3 kolom Unit / Durasi / Bayar */}
+                    <div className="grid grid-cols-3 gap-2 bg-[#F3F4FA] rounded-xl p-[10px]">
+                      {[
+                        { label: 'Unit',   value: p.ps_units?.nama ?? '—' },
+                        { label: 'Durasi', value: `${p.jumlah_jam} jam` },
+                        { label: 'Bayar',  value: p.metode_bayar.toUpperCase() },
+                      ].map(({ label, value }) => (
+                        <div key={label} className="flex flex-col">
+                          <p className="text-[11px] font-semibold text-[#6B7084]">{label}</p>
+                          <p className="text-sm font-bold text-[#1B1D2A] mt-0.5">{value}</p>
+                        </div>
+                      ))}
                     </div>
 
-                    {/* Bottom row */}
-                    <div className="flex items-center justify-between px-4 py-2.5 border-t border-gray-100">
-                      <span className="font-bold text-gray-900">{formatRupiah(p.total)}</span>
-                      <div className="flex items-center gap-1">
+                    {/* Row 3: harga besar + nama karyawan + aksi */}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-[20px] font-extrabold text-[#1B1D2A] leading-tight">{formatRupiah(p.total)}</p>
+                        <p className="text-xs text-[#6B7084] mt-0.5">{p.karyawan?.nama}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
                         {status !== 'selesai' && (
-                          <button onClick={() => setSelesaiData(p)} title="Tandai Selesai"
-                            className="flex items-center gap-1 px-2.5 py-1.5 bg-green-50 text-green-700 border border-green-200 rounded-lg text-xs font-medium hover:bg-green-100 transition-colors">
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <button onClick={() => setSelesaiData(p)}
+                            className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#5B3FF0] hover:bg-indigo-700 text-white transition-colors">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                             </svg>
-                            Selesai
                           </button>
                         )}
-                        <button onClick={() => { setEditData(p); setIsFormOpen(true) }} title="Edit"
-                          className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <button onClick={() => { setEditData(p); setIsFormOpen(true) }}
+                          className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#F1F2F8] hover:bg-gray-200 text-[#4B5163] transition-colors">
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
                         </button>
-                        {/* Icon struk — mobile only, hidden di desktop */}
                         <button
                           onClick={() => setMobileStruk({
+                            kode_transaksi: p.kode_transaksi ?? '—',
                             nama: p.nama, no_telepon: p.no_telepon,
                             ps_nama: p.ps_units?.nama ?? '', jumlah_jam: p.jumlah_jam,
                             jam_mulai: p.jam_mulai, jam_selesai: p.jam_selesai,
@@ -258,15 +287,14 @@ export default function PelangganPage() {
                             uang_dibayar: p.total, kembalian: 0,
                             karyawan_nama: p.karyawan?.nama ?? '', created_at: p.created_at,
                           })}
-                          title="Struk"
-                          className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#F1F2F8] hover:bg-gray-200 text-[#4B5163] transition-colors">
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                           </svg>
                         </button>
-                        <button onClick={() => setDeleteId(p.id)} title="Hapus"
-                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <button onClick={() => setDeleteId(p.id)}
+                          className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#FEECEA] hover:bg-red-100 text-[#B42318] transition-colors">
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
                         </button>

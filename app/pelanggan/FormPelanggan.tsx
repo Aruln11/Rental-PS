@@ -5,6 +5,7 @@ import { supabase, type Pelanggan, type Karyawan, type PsUnit } from '@/lib/supa
 import { formatRupiah, formatDateTime, hitungJamSelesai, getStatus } from '@/lib/utils'
 
 export type StrukData = {
+  kode_transaksi: string
   nama: string
   no_telepon: string
   ps_nama: string
@@ -111,6 +112,33 @@ export default function FormPelanggan({ editData, karyawanList, psUnits, onSucce
     return Object.keys(errs).length === 0
   }
 
+  // Generate kode transaksi unik format: A[nomorPS]-[urutan 4 digit]
+  // Contoh: A3-0001, A3-0002, ..., A3-9999, A3-10000
+  const generateKodeTransaksi = async (psNama: string): Promise<string> => {
+    // Ambil nomor PS dari nama, misal "PS 3" → "3"
+    const nomorPs = psNama.replace(/\D/g, '')
+    const prefix = `A${nomorPs}-`
+
+    // Ambil kode terbesar yang pernah ada untuk prefix ini
+    const { data } = await supabase
+      .from('pelanggan')
+      .select('kode_transaksi')
+      .like('kode_transaksi', `${prefix}%`)
+      .order('kode_transaksi', { ascending: false })
+      .limit(1)
+
+    let nextNum = 1
+    if (data && data.length > 0 && data[0].kode_transaksi) {
+      const bagianAngka = data[0].kode_transaksi.replace(prefix, '')
+      const parsed = parseInt(bagianAngka, 10)
+      if (!isNaN(parsed)) nextNum = parsed + 1
+    }
+
+    // Pad jadi minimal 4 digit, otomatis lebih jika melewati 9999
+    const padded = String(nextNum).padStart(4, '0')
+    return `${prefix}${padded}`
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!validate()) return
@@ -164,10 +192,13 @@ export default function FormPelanggan({ editData, karyawanList, psUnits, onSucce
         if (error) throw error
         onSuccess()
       } else {
-        const { error } = await supabase.from('pelanggan').insert(payload)
+        // Generate kode transaksi unik sebelum insert
+        const kode_transaksi = await generateKodeTransaksi(selectedPs?.nama ?? '')
+        const { error } = await supabase.from('pelanggan').insert({ ...payload, kode_transaksi })
         if (error) throw error
         // Kirim data struk hanya untuk transaksi baru
         const struk: StrukData = {
+          kode_transaksi,
           nama: form.nama.trim(),
           no_telepon: form.no_telepon.trim(),
           ps_nama: selectedPs?.nama ?? '',
@@ -282,7 +313,10 @@ export default function FormPelanggan({ editData, karyawanList, psUnits, onSucce
             const total = ps.jumlah_unit ?? 1
             const dipakai = ps.sedang_dipakai ?? 0
             const tersedia = Math.max(0, total - dipakai)
-            const penuh = tersedia === 0 && !editData
+            // Saat edit: PS yg sedang dipakai transaksi ini tetap bisa dipilih
+            // meski hitungan unit penuh (karena unit itu memang milik transaksi ini)
+            const isCurrentPs = editData?.ps_id === ps.id
+            const penuh = tersedia === 0 && !isCurrentPs
             const isSelected = form.ps_id === ps.id
             return (
               <button key={ps.id} type="button" disabled={penuh}
@@ -294,7 +328,7 @@ export default function FormPelanggan({ editData, karyawanList, psUnits, onSucce
                 <span>{ps.nama}</span>
                 <span className="text-xs opacity-70">{formatRupiah(ps.harga_per_jam)}/jam</span>
                 <span className={`text-[10px] font-semibold mt-0.5 ${isSelected ? 'text-indigo-100' : penuh ? 'text-red-500' : 'text-green-600'}`}>
-                  {penuh ? '🔴 Penuh' : `${tersedia}/${total}`}
+                  {penuh ? '🔴 Penuh' : isCurrentPs && tersedia === 0 ? '✓ Dipilih' : `${tersedia}/${total}`}
                 </span>
               </button>
             )

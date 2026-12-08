@@ -18,6 +18,10 @@ export default function KonfirmasiSelesai({ pelanggan, onConfirm, onCancel }: Pr
       <div className="space-y-4">
         <div className="bg-green-50 border border-green-200 rounded-xl p-4 space-y-3">
           <div className="flex justify-between text-sm">
+            <span className="text-gray-500">Kode Transaksi</span>
+            <span className="font-mono font-bold text-indigo-600">{pelanggan.kode_transaksi ?? '—'}</span>
+          </div>
+          <div className="flex justify-between text-sm">
             <span className="text-gray-500">Pelanggan</span>
             <span className="text-gray-900 font-medium">{pelanggan.nama}</span>
           </div>

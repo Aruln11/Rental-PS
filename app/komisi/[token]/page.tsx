@@ -36,6 +36,7 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
   const [identitasPreviews, setIdentitasPreviews] = useState<string[]>([])
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
+  const [searchKode, setSearchKode] = useState('')
 
   useEffect(() => {
     supabase.from('karyawan').select('*').eq('link_token', token).single()
@@ -115,6 +116,24 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
   }
   const isVideo = (src: string, file?: File) => file ? file.type.startsWith('video') : /\.(mp4|webm|mov|avi)$/i.test(src)
 
+  // Generate kode transaksi unik format: A[nomorPS]-[urutan 4 digit]
+  const generateKodeTransaksi = async (psNama: string): Promise<string> => {
+    const nomorPs = psNama.replace(/\D/g, '')
+    const prefix = `A${nomorPs}-`
+    const { data } = await supabase
+      .from('pelanggan')
+      .select('kode_transaksi')
+      .like('kode_transaksi', `${prefix}%`)
+      .order('kode_transaksi', { ascending: false })
+      .limit(1)
+    let nextNum = 1
+    if (data && data.length > 0 && data[0].kode_transaksi) {
+      const parsed = parseInt(data[0].kode_transaksi.replace(prefix, ''), 10)
+      if (!isNaN(parsed)) nextNum = parsed + 1
+    }
+    return `${prefix}${String(nextNum).padStart(4, '0')}`
+  }
+
   const resetForm = () => {
     setForm({ nama: '', no_telepon: '', ps_id: '', jumlah_jam: '', metode_bayar: 'cash', uang_dibayar: '' })
     setIdentitasFiles([]); setIdentitasPreviews([]); setFormErrors({})
@@ -169,21 +188,23 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
         const { komisi_persen_snapshot, ...payloadTanpaSnapshot } = payload
         ;({ error } = await supabase.from('pelanggan').update(payloadTanpaSnapshot).eq('id', editPelanggan.id))
       } else {
-        ({ error } = await supabase.from('pelanggan').insert({ ...payload }))
+        const kode_transaksi = await generateKodeTransaksi(selectedPs?.nama ?? '')
+        ;({ error } = await supabase.from('pelanggan').insert({ ...payload, kode_transaksi }))
+        if (!error) {
+          const sd: StrukData = {
+            kode_transaksi,
+            nama: form.nama.trim(), no_telepon: form.no_telepon.trim(),
+            ps_nama: selectedPs?.nama ?? '', jumlah_jam: jumlahJam,
+            jam_mulai: mulai.toISOString(), jam_selesai: selesai.toISOString(),
+            total, metode_bayar: form.metode_bayar,
+            uang_dibayar: form.metode_bayar === 'cash' ? uangDibayar : total,
+            kembalian: form.metode_bayar === 'cash' ? kembalian : 0,
+            karyawan_nama: karyawan.nama, created_at: mulai.toISOString(),
+          }
+          setStrukData(sd); setShowStruk(true)
+        }
       }
       if (error) throw error
-      if (!editPelanggan) {
-        const sd: StrukData = {
-          nama: form.nama.trim(), no_telepon: form.no_telepon.trim(),
-          ps_nama: selectedPs?.nama ?? '', jumlah_jam: jumlahJam,
-          jam_mulai: mulai.toISOString(), jam_selesai: selesai.toISOString(),
-          total, metode_bayar: form.metode_bayar,
-          uang_dibayar: form.metode_bayar === 'cash' ? uangDibayar : total,
-          kembalian: form.metode_bayar === 'cash' ? kembalian : 0,
-          karyawan_nama: karyawan.nama, created_at: mulai.toISOString(),
-        }
-        setStrukData(sd); setShowStruk(true)
-      }
       setShowForm(false); resetForm()
       await fetchInputData(karyawan)
     } catch { alert('Gagal menyimpan, coba lagi') }
@@ -196,6 +217,7 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
   }
 
   const buatStrukDariPelanggan = (p: Pelanggan): StrukData => ({
+    kode_transaksi: p.kode_transaksi ?? '—',
     nama: p.nama, no_telepon: p.no_telepon,
     ps_nama: p.ps_units?.nama ?? '', jumlah_jam: p.jumlah_jam,
     jam_mulai: p.jam_mulai, jam_selesai: p.jam_selesai,
@@ -486,6 +508,27 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
               Tambah Transaksi
             </button>
 
+            {/* Search kode */}
+            <div className="relative">
+              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                value={searchKode}
+                onChange={(e) => setSearchKode(e.target.value)}
+                placeholder="Cari kode transaksi"
+                className="w-full pl-9 pr-9 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-indigo-500 transition-colors bg-white"
+              />
+              {searchKode && (
+                <button onClick={() => setSearchKode('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
+            </div>
+
             {/* Riwayat transaksi saya */}
             <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
               <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
@@ -498,7 +541,9 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
                 <p className="text-center text-gray-400 py-8 text-sm">Belum ada transaksi</p>
               ) : (
                 <div>
-                  {myPelanggan.map((p, i) => {
+                  {myPelanggan
+                    .filter(p => !searchKode.trim() || (p.kode_transaksi ?? '').toLowerCase().includes(searchKode.trim().toLowerCase()))
+                    .map((p, i) => {
                     const st = getStatus(p.jam_selesai, p.jam_dikembalikan)
                     return (
                       <div key={p.id} className={`flex items-center gap-3 px-4 py-3.5 ${i > 0 ? 'border-t border-gray-50' : ''}`}>

@@ -256,11 +256,12 @@ export default function KaryawanPage() {
                   </div>
                   <button
                     onClick={() => handleToggleAkses(k)}
-                    className={`relative w-10 h-5.5 rounded-full transition-colors flex-shrink-0 ${k.akses_input ? 'bg-indigo-600' : 'bg-gray-200'}`}
-                    style={{ width: 40, height: 22 }}
+                    aria-pressed={k.akses_input}
+                    className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${k.akses_input ? 'bg-indigo-600' : 'bg-gray-200'}`}
                   >
-                    <span className={`absolute top-0.5 w-4.5 h-4.5 bg-white rounded-full shadow-sm transition-transform ${k.akses_input ? 'translate-x-5' : 'translate-x-0.5'}`}
-                      style={{ width: 18, height: 18, top: 2, left: k.akses_input ? 20 : 2, position: 'absolute', transition: 'left 0.15s' }} />
+                    <span
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${k.akses_input ? 'translate-x-5' : 'translate-x-0'}`}
+                    />
                   </button>
                 </div>
 

@@ -25,6 +25,7 @@ export type PsUnit = {
 
 export type Pelanggan = {
   id: string
+  kode_transaksi: string | null
   nama: string
   no_telepon: string
   identitas_url: string[] | null

@@ -45,7 +45,8 @@ export default function Struk({ struk, onClose }: Props) {
       const divider = `<div style="border-top:1px dashed #9ca3af;margin:10px 0;"></div>`
 
       el.innerHTML = `
-        <div style="text-align:center;padding-bottom:10px;border-bottom:1px dashed #9ca3af;margin-bottom:10px;">
+        <div style="text-align:center;padding-bottom:10px;border-bottom:1px dashed #9ca3af;margin-bottom:10px;position:relative;">
+          <div style="position:absolute;left:0;top:0;font-weight:700;font-size:13px;color:#4f46e5;">${struk.kode_transaksi}</div>
           <div style="font-weight:700;font-size:15px;">🎮 RENTAL PS</div>
           <div style="color:#6b7280;font-size:11px;">Struk Pembayaran</div>
           <div style="color:#9ca3af;font-size:11px;margin-top:2px;">${formatDateTime(struk.created_at)}</div>
@@ -102,6 +103,7 @@ export default function Struk({ struk, onClose }: Props) {
     try {
       const pesan = [
         `🎮 *STRUK RENTAL PS*`,
+        `🎫 *KODE: ${struk.kode_transaksi}*`,
         `📅 ${formatDateTime(struk.created_at)}`,
         ``,
         `👤 *Pelanggan:* ${struk.nama}`,
@@ -180,7 +182,8 @@ export default function Struk({ struk, onClose }: Props) {
         {/* Struk */}
         <div id="struk-print" className="bg-white text-gray-900 rounded-xl p-5 font-mono text-sm">
           {/* Header */}
-          <div className="text-center border-b border-dashed border-gray-400 pb-3 mb-3">
+          <div className="text-center border-b border-dashed border-gray-400 pb-3 mb-3 relative">
+            <p className="absolute left-0 top-0 font-bold text-indigo-600 text-sm">{struk.kode_transaksi}</p>
             <p className="font-bold text-base">🎮 RENTAL PS</p>
             <p className="text-xs text-gray-500">Struk Pembayaran</p>
             <p className="text-xs text-gray-400 mt-0.5">{formatDateTime(struk.created_at)}</p>
