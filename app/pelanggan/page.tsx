@@ -171,12 +171,12 @@ export default function PelangganPage() {
       </div>
 
       {/* Filter */}
-      <div className="flex gap-2 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex gap-1.5 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {['semua', 'aktif', 'telat', 'selesai'].map((f) => (
           <button
             key={f}
             onClick={() => setFilterStatus(f)}
-            className={`px-5 py-2 rounded-full text-sm font-semibold capitalize transition-colors whitespace-nowrap ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition-colors whitespace-nowrap ${
               filterStatus === f
                 ? 'bg-[#5B3FF0] text-white shadow-sm'
                 : 'bg-white text-gray-500 hover:bg-gray-100'
@@ -259,21 +259,21 @@ export default function PelangganPage() {
                     {/* Row 3: harga besar + nama karyawan + aksi */}
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-[20px] font-extrabold text-[#1B1D2A] leading-tight">{formatRupiah(p.total)}</p>
+                        <p className="text-base font-extrabold text-[#1B1D2A] leading-tight">{formatRupiah(p.total)}</p>
                         <p className="text-xs text-[#6B7084] mt-0.5">{p.karyawan?.nama}</p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         {status !== 'selesai' && (
                           <button onClick={() => setSelesaiData(p)}
-                            className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#5B3FF0] hover:bg-indigo-700 text-white transition-colors">
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#5B3FF0] hover:bg-indigo-700 text-white transition-colors">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                             </svg>
                           </button>
                         )}
                         <button onClick={() => { setEditData(p); setIsFormOpen(true) }}
-                          className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#F1F2F8] hover:bg-gray-200 text-[#4B5163] transition-colors">
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#F1F2F8] hover:bg-gray-200 text-[#4B5163] transition-colors">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
                         </button>
@@ -287,14 +287,14 @@ export default function PelangganPage() {
                             uang_dibayar: p.total, kembalian: 0,
                             karyawan_nama: p.karyawan?.nama ?? '', created_at: p.created_at,
                           })}
-                          className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#F1F2F8] hover:bg-gray-200 text-[#4B5163] transition-colors">
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#F1F2F8] hover:bg-gray-200 text-[#4B5163] transition-colors">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                           </svg>
                         </button>
                         <button onClick={() => setDeleteId(p.id)}
-                          className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#FEECEA] hover:bg-red-100 text-[#B42318] transition-colors">
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#FEECEA] hover:bg-red-100 text-[#B42318] transition-colors">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
                         </button>

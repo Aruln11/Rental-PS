@@ -308,7 +308,7 @@ export default function FormPelanggan({ editData, karyawanList, psUnits, onSucce
       {/* Pilih PS */}
       <div>
         <label className="block text-sm text-gray-500 mb-1.5">Pilih PS *</label>
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
           {psUnits.map((ps) => {
             const total = ps.jumlah_unit ?? 1
             const dipakai = ps.sedang_dipakai ?? 0

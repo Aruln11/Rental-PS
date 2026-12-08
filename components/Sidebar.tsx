@@ -31,6 +31,10 @@ const menus = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
       </svg>
     ),
+    children: [
+      { href: '/laporan', label: 'Ringkasan' },
+      { href: '/laporan/pengeluaran', label: 'Pengeluaran' },
+    ],
   },
   {
     href: '/manajemen',
@@ -67,23 +71,52 @@ function NavLinks({ onClickItem }: { onClickItem?: () => void }) {
   return (
     <nav className="flex-1 px-3 py-3 space-y-0.5">
       {menus.map((menu) => {
-        const isActive = pathname.startsWith(menu.href)
+        const isActive = pathname === menu.href || (menu.children && menu.children.some(c => pathname === c.href))
+        const isLaporanOpen = menu.children && pathname.startsWith('/laporan')
         return (
-          <Link
-            key={menu.href}
-            href={menu.href}
-            onClick={onClickItem}
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-              isActive
-                ? 'bg-indigo-50 text-indigo-700'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
-            }`}
-          >
-            <span className={isActive ? 'text-indigo-600' : 'text-gray-400'}>
-              {menu.icon}
-            </span>
-            {menu.label}
-          </Link>
+          <div key={menu.href}>
+            <Link
+              href={menu.href}
+              onClick={onClickItem}
+              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700'
+                  : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
+              }`}
+            >
+              <span className={isActive ? 'text-indigo-600' : 'text-gray-400'}>
+                {menu.icon}
+              </span>
+              <span className="flex-1">{menu.label}</span>
+              {menu.children && (
+                <svg className={`w-3 h-3 transition-transform ${isLaporanOpen ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              )}
+            </Link>
+            {menu.children && isLaporanOpen && (
+              <div className="ml-6 mt-0.5 space-y-0.5 border-l border-gray-100 pl-3">
+                {menu.children.map(child => {
+                  const childActive = pathname === child.href
+                  return (
+                    <Link
+                      key={child.href}
+                      href={child.href}
+                      onClick={onClickItem}
+                      className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                        childActive
+                          ? 'text-indigo-700 bg-indigo-50'
+                          : 'text-gray-400 hover:text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      <span className={`w-1 h-1 rounded-full ${childActive ? 'bg-indigo-600' : 'bg-gray-300'}`} />
+                      {child.label}
+                    </Link>
+                  )
+                })}
+              </div>
+            )}
+          </div>
         )
       })}
     </nav>

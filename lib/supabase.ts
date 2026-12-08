@@ -5,6 +5,16 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
+export type Pengeluaran = {
+  id: string
+  tanggal: string
+  kategori: string
+  keterangan: string
+  jumlah: number
+  created_at: string
+}
+
+
 export type Karyawan = {
   id: string
   nama: string

@@ -276,6 +276,170 @@ function DoubleBarChart({ data }: { data: ChartItem[] }) {
   )
 }
 
+// ─── Komponen Laba Rugi + BEP ─────────────────────────────────────────────
+function LabaRugiBep({ transaksi, selectedYear, selectedMonth }: {
+  transaksi: Pelanggan[]
+  selectedYear: number
+  selectedMonth: number
+}) {
+  const [pengeluaran, setPengeluaran] = useState<{ kategori: string; keterangan: string; jumlah: number; tanggal: string }[]>([])
+  const [loadingP, setLoadingP] = useState(true)
+  const [periodeFilter, setPeriodeFilter] = useState<'bulan' | 'tahun'>('bulan')
+
+  useEffect(() => {
+    supabase.from('pengeluaran').select('*').order('tanggal', { ascending: false })
+      .then(({ data }) => {
+        if (data) setPengeluaran(data)
+        setLoadingP(false)
+      })
+  }, [])
+
+  const filtered = transaksi.filter(t => {
+    const d = new Date(t.created_at)
+    if (periodeFilter === 'bulan') return d.getFullYear() === selectedYear && d.getMonth() === selectedMonth
+    return d.getFullYear() === selectedYear
+  })
+
+  const pengeluaranFiltered = pengeluaran.filter(p => {
+    const d = new Date(p.tanggal)
+    if (periodeFilter === 'bulan') return d.getFullYear() === selectedYear && d.getMonth() === selectedMonth
+    return d.getFullYear() === selectedYear
+  })
+
+  const omset = filtered.reduce((s, t) => s + t.total, 0)
+  const komisi = filtered.reduce((s, t) => s + (t.total * (t.komisi_persen_snapshot ?? 0)) / 100, 0)
+  const totalPengeluaran = pengeluaranFiltered.reduce((s, p) => s + p.jumlah, 0)
+  const labaBersih = omset - komisi - totalPengeluaran
+
+  const pengeluaranPerKategori = pengeluaranFiltered.reduce((acc, p) => {
+    acc[p.kategori] = (acc[p.kategori] ?? 0) + p.jumlah
+    return acc
+  }, {} as Record<string, number>)
+
+  // BEP per unit PS — dari seluruh data (bukan filtered)
+  const psNamaDipakai = [...new Set(transaksi.map(t => t.ps_units?.nama).filter(Boolean))] as string[]
+
+  const bepData = psNamaDipakai.map(psNama => {
+    // Modal: pengeluaran kategori 'aset' yang keterangannya mengandung nama PS
+    const modal = pengeluaran
+      .filter(p => p.kategori === 'aset' && p.keterangan.toLowerCase().includes(psNama.toLowerCase().replace('ps ', 'ps')))
+      .reduce((s, p) => s + p.jumlah, 0)
+
+    // Pendapatan aktual dari PS ini (semua waktu)
+    const pendapatanAktual = transaksi
+      .filter(t => t.ps_units?.nama === psNama)
+      .reduce((s, t) => s + t.total - (t.total * (t.komisi_persen_snapshot ?? 0)) / 100, 0)
+
+    const sisa = Math.max(0, modal - pendapatanAktual)
+
+    // Rata-rata per bulan (dari bulan pertama transaksi PS ini)
+    const transaksiPS = transaksi.filter(t => t.ps_units?.nama === psNama)
+    let rataPerBulan = 0
+    if (transaksiPS.length > 0) {
+      const awal = new Date(transaksiPS[transaksiPS.length - 1].created_at)
+      const sekarang = new Date()
+      const bulan = Math.max(1, (sekarang.getFullYear() - awal.getFullYear()) * 12 + sekarang.getMonth() - awal.getMonth() + 1)
+      rataPerBulan = pendapatanAktual / bulan
+    }
+
+    const estimasiBulan = rataPerBulan > 0 ? Math.ceil(sisa / rataPerBulan) : null
+    const sudahBep = sisa === 0
+
+    return { psNama, modal, pendapatanAktual, sisa, estimasiBulan, sudahBep }
+  }).filter(d => d.modal > 0)
+
+  const BULAN_FULL_LOCAL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
+  const judulPeriode = periodeFilter === 'bulan' ? `${BULAN_FULL_LOCAL[selectedMonth]} ${selectedYear}` : `Tahun ${selectedYear}`
+
+  return (
+    <div className="space-y-4">
+      {/* Header section */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-gray-900 font-semibold text-sm md:text-base">Laba Rugi</h2>
+        <div className="flex bg-gray-100 rounded-xl p-1">
+          {(['bulan', 'tahun'] as const).map(f => (
+            <button key={f} onClick={() => setPeriodeFilter(f)}
+              className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${periodeFilter === f ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-400'}`}>
+              {f === 'bulan' ? judulPeriode : `Tahun ${selectedYear}`}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Laba Rugi Card */}
+      <div className="bg-white border border-gray-200 rounded-2xl p-4 md:p-5 space-y-3">
+        {/* Pendapatan */}
+        <div className="flex justify-between text-sm">
+          <span className="text-gray-500">Omset (Pendapatan)</span>
+          <span className="font-medium text-gray-900">{formatRupiah(omset)}</span>
+        </div>
+        <div className="border-t border-dashed border-gray-100 pt-3 space-y-2">
+          <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">Pengeluaran</p>
+          <div className="flex justify-between text-sm">
+            <span className="text-gray-500">Komisi karyawan</span>
+            <span className="text-amber-600">{formatRupiah(komisi)}</span>
+          </div>
+          {loadingP ? (
+            <p className="text-xs text-gray-400">Memuat pengeluaran...</p>
+          ) : Object.entries(pengeluaranPerKategori).map(([kat, jml]) => (
+            <div key={kat} className="flex justify-between text-sm">
+              <span className="text-gray-500 capitalize">{kat === 'aset' ? 'Pembelian Aset' : kat === 'servis' ? 'Servis & Perawatan' : kat === 'perlengkapan' ? 'Perlengkapan' : 'Lain-lain'}</span>
+              <span className="text-red-500">{formatRupiah(jml)}</span>
+            </div>
+          ))}
+          <div className="flex justify-between text-sm pt-1 border-t border-gray-100">
+            <span className="text-gray-500">Total Pengeluaran</span>
+            <span className="font-medium text-red-500">{formatRupiah(komisi + totalPengeluaran)}</span>
+          </div>
+        </div>
+        <div className={`flex justify-between text-base font-bold pt-2 border-t-2 border-gray-200 ${labaBersih >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+          <span>Laba Bersih</span>
+          <span>{formatRupiah(labaBersih)}</span>
+        </div>
+        {omset > 0 && (
+          <p className="text-xs text-gray-400 text-right">
+            Margin {((labaBersih / omset) * 100).toFixed(1)}%
+          </p>
+        )}
+      </div>
+
+      {/* BEP per unit PS */}
+      {bepData.length > 0 && (
+        <div className="bg-white border border-gray-200 rounded-2xl p-4 md:p-5">
+          <h3 className="text-sm font-semibold text-gray-900 mb-3">Balik Modal per Unit PS</h3>
+          <div className="space-y-4">
+            {bepData.map(d => {
+              const pct = d.modal > 0 ? Math.min(100, (d.pendapatanAktual / d.modal) * 100) : 0
+              return (
+                <div key={d.psNama}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-sm font-medium text-gray-900">{d.psNama}</span>
+                    {d.sudahBep ? (
+                      <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">✅ Sudah BEP</span>
+                    ) : (
+                      <span className="text-xs text-gray-400">
+                        {d.estimasiBulan ? `~${d.estimasiBulan} bulan lagi` : 'Belum ada data'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div className={`h-2 rounded-full transition-all ${d.sudahBep ? 'bg-green-500' : 'bg-indigo-500'}`}
+                      style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className="flex justify-between mt-1 text-xs text-gray-400">
+                    <span>Terkumpul {formatRupiah(d.pendapatanAktual)}</span>
+                    <span>Modal {formatRupiah(d.modal)}</span>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function LaporanPage() {
   const [transaksi, setTransaksi] = useState<Pelanggan[]>([])
   const [loading, setLoading] = useState(true)
@@ -566,6 +730,9 @@ export default function LaporanPage() {
               )}
             </div>
           </div>
+
+          {/* Laba Rugi + BEP */}
+          <LabaRugiBep transaksi={transaksi} selectedYear={selectedYear} selectedMonth={selectedMonth} />
 
           {/* Tabel transaksi */}
           <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
