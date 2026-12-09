@@ -65,14 +65,19 @@ export default function PengeluaranPage() {
       tanggal: form.tanggal,
       kategori: form.kategori,
       keterangan: form.keterangan.trim(),
-      jumlah: parseInt(form.jumlah.replace(/\D/g, '')),
+      jumlah: parseInt(form.jumlah.replace(/\D/g, '') || '0'),
     }
+    let error
     if (editData) {
-      await supabase.from('pengeluaran').update(payload).eq('id', editData.id)
+      ;({ error } = await supabase.from('pengeluaran').update(payload).eq('id', editData.id))
     } else {
-      await supabase.from('pengeluaran').insert(payload)
+      ;({ error } = await supabase.from('pengeluaran').insert(payload))
     }
     setSaving(false)
+    if (error) {
+      alert(`Gagal menyimpan: ${error.message}`)
+      return
+    }
     closeForm()
     fetchData()
   }
