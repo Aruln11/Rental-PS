@@ -452,8 +452,8 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
                   {[
                     { label: 'Transaksi', val: `${transaksi.length}`, cls: 'text-gray-900 text-lg', bg: 'bg-white border-gray-100' },
                     { label: 'Omset', val: formatRupiah(totalOmset), cls: 'text-gray-800 text-xs', bg: 'bg-white border-gray-100' },
-                    { label: 'Pending', val: formatRupiah(bisaDitarik), cls: 'text-amber-600 text-xs', bg: 'bg-amber-50 border-amber-100' },
-                    { label: 'Lunas', val: formatRupiah(komisiLunas), cls: 'text-green-600 text-xs', bg: 'bg-green-50 border-green-100' },
+                    { label: 'Bisa ditarik', val: formatRupiah(bisaDitarik), cls: 'text-amber-600 text-xs', bg: 'bg-amber-50 border-amber-100' },
+                    { label: 'Sudah ditarik', val: formatRupiah(komisiLunas), cls: 'text-green-600 text-xs', bg: 'bg-green-50 border-green-100' },
                   ].map(c => (
                     <div key={c.label} className={`p-3 rounded-xl border text-center ${c.bg}`}>
                       <p className="text-[10px] text-gray-400 mb-1">{c.label}</p>

@@ -611,19 +611,19 @@ export default function LaporanPage() {
               <DoubleBarChart data={stockbitData} />
               <div className="flex items-center gap-4 mt-2 pt-3 border-t border-gray-200 flex-wrap">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-8 h-2 rounded bg-indigo-700 inline-block" />
+                  <span className="w-8 h-2 rounded inline-block" style={{ background: '#7C3AED' }} />
                   <span className="text-gray-500 text-xs">Omset</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-8 h-2 rounded bg-blue-500 inline-block" />
+                  <span className="w-8 h-2 rounded inline-block" style={{ background: '#3B82F6' }} />
                   <span className="text-gray-500 text-xs">Laba Bersih</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <svg width="24" height="10" viewBox="0 0 24 10">
-                    <line x1="0" y1="5" x2="24" y2="5" stroke="#10b981" strokeWidth="1.5" />
-                    <circle cx="12" cy="5" r="2.5" fill="#10b981" />
+                    <line x1="0" y1="5" x2="24" y2="5" stroke="#34D399" strokeWidth="1.5" />
+                    <circle cx="12" cy="5" r="2.5" fill="#34D399" />
                   </svg>
-                  <span className="text-green-600 text-xs">Net Margin</span>
+                  <span className="text-xs" style={{ color: '#059669' }}>Net Margin</span>
                 </div>
               </div>
             </div>
@@ -665,11 +665,11 @@ export default function LaporanPage() {
               {/* Legend */}
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-8 h-2 rounded bg-indigo-700 inline-block" />
+                  <span className="w-8 h-2 rounded inline-block" style={{ background: '#7C3AED' }} />
                   <span className="text-gray-500 text-xs">Omset</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-8 h-2 rounded bg-blue-500 inline-block" />
+                  <span className="w-8 h-2 rounded inline-block" style={{ background: '#3B82F6' }} />
                   <span className="text-gray-500 text-xs">Laba Bersih</span>
                 </div>
               </div>
