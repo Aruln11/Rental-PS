@@ -243,9 +243,11 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
 
   const totalOmset = transaksi.reduce((s, t) => s + t.total, 0)
   // Gunakan snapshot komisi transaksi; fallback ke rate sekarang untuk data lama yang belum di-backfill
+  // Komisi hanya dihitung untuk transaksi yang sudah selesai
   const komisiPerTransaksi = (t: Pelanggan) => (t.total * (t.komisi_persen_snapshot ?? karyawan?.komisi_persen ?? 0)) / 100
-  const totalKomisi = transaksi.reduce((s, t) => s + komisiPerTransaksi(t), 0)
-  const komisiLunas = transaksi.filter(t => t.komisi_dibayar).reduce((s, t) => s + komisiPerTransaksi(t), 0)
+  const transaksiSelesai = transaksi.filter(t => t.status === 'selesai')
+  const totalKomisi = transaksiSelesai.reduce((s, t) => s + komisiPerTransaksi(t), 0)
+  const komisiLunas = transaksiSelesai.filter(t => t.komisi_dibayar).reduce((s, t) => s + komisiPerTransaksi(t), 0)
   const bisaDitarik = totalKomisi - komisiLunas
 
   /* ── Modal helper ── */
@@ -557,14 +559,16 @@ export default function KomisiPublikPage({ params }: { params: Promise<{ token: 
                           </div>
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0">
-                          {/* Icon edit */}
-                          <button onClick={() => openEdit(p)}
-                            title="Edit transaksi"
-                            className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                            </svg>
-                          </button>
+                          {/* Icon edit — hanya tampil jika transaksi belum selesai */}
+                          {st !== 'selesai' && (
+                            <button onClick={() => openEdit(p)}
+                              title="Edit transaksi"
+                              className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                              </svg>
+                            </button>
+                          )}
                           {/* Icon struk */}
                           <button onClick={() => setStruk4Riwayat(buatStrukDariPelanggan(p))}
                             title="Lihat struk"

@@ -163,12 +163,14 @@ export default function KaryawanPage() {
     `w-full bg-white border ${errors[field] ? 'border-red-500' : 'border-gray-300'} rounded-xl px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-indigo-500 transition-colors`
 
   // Gunakan snapshot komisi per transaksi; fallback ke rate sekarang untuk data lama
+  // Komisi hanya dihitung untuk transaksi yang sudah selesai
   const komisiPerTransaksi = (t: Pelanggan) => (t.total * (t.komisi_persen_snapshot ?? selectedKaryawan?.komisi_persen ?? 0)) / 100
-  const totalKomisi = transaksiKaryawan.reduce((s, t) => s + komisiPerTransaksi(t), 0)
-  const komisiLunas = transaksiKaryawan.filter(t => t.komisi_dibayar).reduce((s, t) => s + komisiPerTransaksi(t), 0)
+  const transaksiSelesai = transaksiKaryawan.filter(t => t.status === 'selesai')
+  const totalKomisi = transaksiSelesai.reduce((s, t) => s + komisiPerTransaksi(t), 0)
+  const komisiLunas = transaksiSelesai.filter(t => t.komisi_dibayar).reduce((s, t) => s + komisiPerTransaksi(t), 0)
   const komisiPending = totalKomisi - komisiLunas
   const totalTransaksi = transaksiKaryawan.reduce((s, t) => s + t.total, 0)
-  const belumDibayarCount = transaksiKaryawan.filter(t => !t.komisi_dibayar).length
+  const belumDibayarCount = transaksiSelesai.filter(t => !t.komisi_dibayar).length
 
   return (
     <div className="space-y-5">
